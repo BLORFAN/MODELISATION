@@ -1,0 +1,1741 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Modélisation des Projets STI2D</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f0ebe3;
+    --dark: #1a1a2e;
+    --accent: #e63946;
+    --accent2: #457b9d;
+    --accent3: #2a9d8f;
+    --card: #ffffff;
+    --muted: #6b7280;
+    --border: #ddd6c8;
+    --answer-bg: #eef6f5;
+    --answer-border: #2a9d8f;
+    --q-bg: #fdf3f4;
+    --q-border: #e63946;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--dark); min-height: 100vh; }
+
+  header {
+    background: var(--dark); color: white; padding: 60px 40px 50px; position: relative; overflow: hidden;
+  }
+  header::before { content:''; position:absolute; top:-60px; right:-60px; width:300px; height:300px; border-radius:50%; background:var(--accent); opacity:0.12; }
+  header::after  { content:''; position:absolute; bottom:-80px; left:100px; width:200px; height:200px; border-radius:50%; background:var(--accent2); opacity:0.15; }
+  header h1 { font-family:'Syne',sans-serif; font-size:2.6rem; font-weight:800; letter-spacing:-1px; max-width:800px; line-height:1.1; position:relative; z-index:1; }
+  header h1 span { color:var(--accent); }
+  header p.subtitle { margin-top:14px; font-size:1rem; color:#b0bec5; max-width:600px; font-weight:300; position:relative; z-index:1; }
+
+  .intro { max-width:960px; margin:40px auto; padding:0 30px; }
+  .intro-box { background:var(--card); border-radius:16px; padding:28px 30px; border-left:5px solid var(--accent2); box-shadow:0 4px 20px rgba(0,0,0,0.06); }
+  .intro-box p { font-size:0.97rem; color:#444; line-height:1.7; margin-bottom:14px; }
+  .intro-box ul { padding-left:20px; }
+  .intro-box li { margin-bottom:6px; font-size:0.95rem; color:#555; }
+
+  .nav-pills { display:flex; gap:12px; max-width:960px; margin:0 auto 30px; padding:0 30px; flex-wrap:wrap; }
+  .nav-pill { background:var(--dark); color:white; border:none; padding:10px 20px; border-radius:50px; font-family:'Syne',sans-serif; font-size:0.85rem; font-weight:600; cursor:pointer; transition:background 0.2s,transform 0.1s; letter-spacing:0.5px; }
+  .nav-pill:hover { background:var(--accent); transform:translateY(-2px); }
+  .nav-pill.p1 { background:var(--accent); }
+  .nav-pill.p2 { background:var(--accent2); }
+  .nav-pill.p3 { background:var(--accent3); }
+
+  .projects { max-width:960px; margin:0 auto; padding:0 30px 60px; display:flex; flex-direction:column; gap:50px; }
+
+  .project-card { background:var(--card); border-radius:20px; box-shadow:0 6px 30px rgba(0,0,0,0.08); overflow:hidden; }
+  .project-header { padding:28px 32px 22px; display:flex; align-items:flex-start; gap:20px; }
+  .project-header.color1 { background:var(--accent); }
+  .project-header.color2 { background:var(--accent2); }
+  .project-header.color3 { background:var(--accent3); }
+  .project-num { font-family:'Syne',sans-serif; font-size:3rem; font-weight:800; color:rgba(255,255,255,0.25); line-height:1; }
+  .project-title-block h2 { font-family:'Syne',sans-serif; font-size:1.5rem; font-weight:700; color:white; letter-spacing:-0.5px; }
+  .project-title-block p { color:rgba(255,255,255,0.8); font-size:0.9rem; margin-top:6px; font-weight:300; }
+
+  .project-body { padding:32px; }
+
+  .subsection { margin-bottom:40px; padding-bottom:36px; border-bottom:1px solid var(--border); }
+  .subsection:last-child { border-bottom:none; margin-bottom:0; padding-bottom:0; }
+
+  .subsection-title { font-family:'Syne',sans-serif; font-size:1.05rem; font-weight:700; color:var(--dark); margin-bottom:10px; display:flex; align-items:center; gap:10px; }
+  .subsection-icon { width:28px; height:28px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:0.85rem; font-weight:700; color:white; flex-shrink:0; }
+  .icon-elec  { background:#e63946; }
+  .icon-algo  { background:#457b9d; }
+  .icon-3d    { background:#6d4c41; }
+  .icon-sysml { background:#2a9d8f; }
+
+  .subsection p.context { font-size:0.93rem; color:#555; margin-bottom:18px; line-height:1.65; padding-left:38px; }
+
+  /* SVG diagrams */
+  .diagram-wrap { background:#f8f8f8; border:1px solid var(--border); border-radius:14px; overflow:hidden; margin-bottom:22px; text-align:center; padding:10px; }
+  .diagram-wrap svg { max-width:100%; height:auto; display:block; margin:auto; }
+  .diagram-caption { font-size:0.75rem; color:var(--muted); text-align:center; margin-top:6px; font-style:italic; }
+
+  .question-block { background:var(--q-bg); border-left:4px solid var(--q-border); border-radius:0 12px 12px 0; padding:16px 18px; margin-bottom:12px; cursor:pointer; transition:background 0.2s; position:relative; }
+  .question-block:hover { background:#fde8ea; }
+  .question-block .q-label { font-size:0.7rem; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:var(--q-border); margin-bottom:4px; }
+  .question-block .q-text  { font-size:0.95rem; font-weight:500; color:var(--dark); padding-right:30px; }
+  .question-block .toggle-icon { position:absolute; right:16px; top:50%; transform:translateY(-50%); width:24px; height:24px; background:var(--q-border); color:white; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:1rem; font-weight:700; transition:transform 0.25s; }
+  .question-block.open .toggle-icon { transform:translateY(-50%) rotate(45deg); }
+
+  .answer-block { background:var(--answer-bg); border-left:4px solid var(--answer-border); border-radius:0 12px 12px 0; padding:18px 20px; margin-bottom:18px; display:none; }
+  .answer-block .a-label { font-size:0.7rem; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:var(--answer-border); margin-bottom:6px; }
+  .answer-block p, .answer-block li { font-size:0.92rem; color:#333; line-height:1.7; }
+  .answer-block ul { padding-left:18px; margin-top:6px; }
+  .answer-block li { margin-bottom:4px; }
+  .answer-block strong { color:var(--dark); }
+  .answer-block.show { display:block; animation:fadeSlide 0.2s ease; }
+
+  @keyframes fadeSlide { from{opacity:0;transform:translateY(-6px)} to{opacity:1;transform:translateY(0)} }
+
+  .student-area { margin-top:10px; }
+  .student-area label { font-size:0.78rem; font-weight:600; color:var(--muted); letter-spacing:0.8px; text-transform:uppercase; display:block; margin-bottom:6px; }
+  textarea { width:100%; height:90px; border:2px solid var(--border); border-radius:10px; padding:12px 14px; font-family:'DM Sans',sans-serif; font-size:0.9rem; color:var(--dark); background:#fafaf8; resize:vertical; transition:border-color 0.2s; outline:none; }
+  textarea:focus { border-color:var(--accent2); background:white; }
+
+  .conclusion { max-width:960px; margin:0 auto 60px; padding:0 30px; }
+  .conclusion-card { background:var(--dark); color:white; border-radius:20px; padding:36px 40px; position:relative; overflow:hidden; }
+  .conclusion-card::after { content:''; position:absolute; right:-40px; bottom:-40px; width:200px; height:200px; border-radius:50%; background:var(--accent); opacity:0.1; }
+  .conclusion-card h2 { font-family:'Syne',sans-serif; font-size:1.6rem; font-weight:800; margin-bottom:18px; }
+  .conclusion-card ul { padding-left:20px; margin-bottom:20px; }
+  .conclusion-card li { margin-bottom:8px; font-size:0.95rem; color:#b0bec5; line-height:1.6; }
+  .conclusion-card .niveau { display:inline-block; background:var(--accent); color:white; padding:10px 18px; border-radius:10px; font-weight:600; font-size:0.9rem; margin-top:4px; }
+
+  .reveal-btn { display:block; margin:0 auto 30px; background:white; border:2px solid var(--dark); color:var(--dark); padding:12px 28px; border-radius:50px; font-family:'Syne',sans-serif; font-size:0.88rem; font-weight:700; cursor:pointer; letter-spacing:0.5px; transition:all 0.2s; max-width:960px; width:calc(100% - 60px); text-align:center; }
+  .reveal-btn:hover { background:var(--dark); color:white; }
+  pre { background:#f0f0f0; padding:10px; border-radius:6px; font-size:0.85rem; overflow:auto; margin-top:6px; }
+  @media(max-width:600px){ header h1{font-size:1.8rem;} .project-body{padding:20px;} .projects{padding:0 16px 40px;} .intro,.nav-pills,.conclusion{padding:0 16px;} }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Modélisation des <span>Projets STI2D</span></h1>
+  <p class="subtitle">Schéma électrique · Algorigramme · Modélisation 3D · Diagramme SysML — Diagrammes illustrés + Questions & Réponses</p>
+</header>
+
+<div class="intro" style="margin-top:36px;">
+  <div class="intro-box">
+    <p><strong>Objectif :</strong> Pour chaque projet, les diagrammes sont dessinés directement dans la page. Cliquez sur une question pour afficher la réponse attendue, puis rédigez votre propre analyse dans la zone de texte.</p>
+    <ul>
+      <li>⚡ Schéma électrique — câblage des composants</li>
+      <li>🔄 Algorigramme — logique du programme</li>
+      <li>📦 Modélisation 3D — vue isométrique du boîtier / structure</li>
+      <li>🔗 Diagramme SysML (BDD) — blocs fonctionnels</li>
+    </ul>
+  </div>
+</div>
+
+<div class="nav-pills">
+  <button class="nav-pill p1" onclick="document.getElementById('p1').scrollIntoView({behavior:'smooth'})">📡 Station Météo</button>
+  <button class="nav-pill p2" onclick="document.getElementById('p2').scrollIntoView({behavior:'smooth'})">🌿 Mini Serre</button>
+  <button class="nav-pill p3" onclick="document.getElementById('p3').scrollIntoView({behavior:'smooth'})">🤖 Main Robotique</button>
+</div>
+
+<button class="reveal-btn" onclick="revealAll()">👁 Afficher toutes les réponses</button>
+
+<div class="projects">
+
+<!-- ======================================================= -->
+<!-- PROJET 1 : STATION MÉTÉO                                -->
+<!-- ======================================================= -->
+<div class="project-card" id="p1">
+  <div class="project-header color1">
+    <div class="project-num">01</div>
+    <div class="project-title-block">
+      <h2>Station Météo Connectée</h2>
+      <p>Mesure température, humidité, pression atmosphérique — affichage LCD ou WiFi (ESP32/Arduino)</p>
+    </div>
+  </div>
+  <div class="project-body">
+
+    <!-- 1.1 SCHÉMA ÉLECTRIQUE -->
+    <div class="subsection">
+      <div class="subsection-title"><span class="subsection-icon icon-elec">⚡</span>1 — Schéma électrique</div>
+      <p class="context">Carte ESP32 reliée aux capteurs DHT22 et BMP280 (I2C), et à un écran LCD I2C 16×2.</p>
+      <div class="diagram-wrap">
+        <svg viewBox="0 0 720 380" xmlns="http://www.w3.org/2000/svg" font-family="monospace" font-size="11">
+          <!-- Background grid -->
+          <rect width="720" height="380" fill="#fafafa"/>
+          <defs>
+            <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+              <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#e8e8e8" stroke-width="0.5"/>
+            </pattern>
+          </defs>
+          <rect width="720" height="380" fill="url(#grid)"/>
+
+          <!-- ESP32 Board -->
+          <rect x="280" y="120" width="160" height="140" rx="8" fill="#1a1a2e" stroke="#457b9d" stroke-width="2"/>
+          <text x="360" y="143" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">ESP32</text>
+          <text x="360" y="158" text-anchor="middle" fill="#7ecfff" font-size="9">NodeMCU / DevKit</text>
+          <!-- Pins left -->
+          <text x="286" y="178" fill="#adf" font-size="9">3V3</text>
+          <text x="286" y="193" fill="#adf" font-size="9">GND</text>
+          <text x="286" y="208" fill="#adf" font-size="9">D21(SDA)</text>
+          <text x="286" y="223" fill="#adf" font-size="9">D22(SCL)</text>
+          <text x="286" y="238" fill="#ffa" font-size="9">D4 (DHT)</text>
+          <!-- Pin dots left -->
+          <circle cx="280" cy="175" r="3" fill="#7ecfff"/>
+          <circle cx="280" cy="190" r="3" fill="#7ecfff"/>
+          <circle cx="280" cy="205" r="3" fill="#7ecfff"/>
+          <circle cx="280" cy="220" r="3" fill="#7ecfff"/>
+          <circle cx="280" cy="235" r="3" fill="#ffa"/>
+          <!-- Pins right -->
+          <text x="448" y="178" fill="#adf" font-size="9">5V</text>
+          <text x="448" y="193" fill="#adf" font-size="9">GND</text>
+          <circle cx="440" cy="175" r="3" fill="#f87"/>
+          <circle cx="440" cy="190" r="3" fill="#7ecfff"/>
+          <!-- WiFi symbol -->
+          <text x="360" y="245" text-anchor="middle" fill="#2a9d8f" font-size="18">📶</text>
+
+          <!-- DHT22 Sensor -->
+          <rect x="60" y="100" width="100" height="70" rx="6" fill="#2d4a1e" stroke="#6dbf3e" stroke-width="1.5"/>
+          <text x="110" y="122" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">DHT22</text>
+          <text x="110" y="137" text-anchor="middle" fill="#adf" font-size="9">Temp+Humidité</text>
+          <text x="110" y="151" text-anchor="middle" fill="#6dbf3e" font-size="9">-40..+80°C</text>
+          <text x="110" y="163" text-anchor="middle" fill="#6dbf3e" font-size="9">0..100% HR</text>
+          <!-- DHT22 pins -->
+          <circle cx="160" cy="115" r="3" fill="#f87"/> <!-- VCC -->
+          <circle cx="160" cy="130" r="3" fill="#555"/> <!-- GND -->
+          <circle cx="160" cy="145" r="3" fill="#ffa"/> <!-- DATA -->
+
+          <!-- BMP280 Sensor -->
+          <rect x="60" y="210" width="100" height="80" rx="6" fill="#1e2a4a" stroke="#7ecfff" stroke-width="1.5"/>
+          <text x="110" y="232" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">BMP280</text>
+          <text x="110" y="247" text-anchor="middle" fill="#adf" font-size="9">Pression+Temp</text>
+          <text x="110" y="261" text-anchor="middle" fill="#7ecfff" font-size="9">I²C : 0x76/0x77</text>
+          <text x="110" y="275" text-anchor="middle" fill="#7ecfff" font-size="9">300..1100 hPa</text>
+          <!-- BMP pins -->
+          <circle cx="160" cy="225" r="3" fill="#f87"/> <!-- VCC -->
+          <circle cx="160" cy="240" r="3" fill="#555"/> <!-- GND -->
+          <circle cx="160" cy="255" r="3" fill="#7ef"/> <!-- SDA -->
+          <circle cx="160" cy="270" r="3" fill="#fa7"/> <!-- SCL -->
+
+          <!-- LCD 16x2 I2C -->
+          <rect x="510" y="100" width="150" height="90" rx="6" fill="#1a3a2a" stroke="#2a9d8f" stroke-width="1.5"/>
+          <rect x="522" y="112" width="126" height="66" rx="3" fill="#2c5f3a"/>
+          <text x="585" y="135" text-anchor="middle" fill="#7eff7e" font-size="10" font-weight="bold">LCD 16×2 I²C</text>
+          <text x="585" y="152" text-anchor="middle" fill="#5dcc5d" font-size="9">Temp: 22.5°C</text>
+          <text x="585" y="167" text-anchor="middle" fill="#5dcc5d" font-size="9">Hum : 58%  984hPa</text>
+          <!-- LCD I2C back module label -->
+          <text x="585" y="200" text-anchor="middle" fill="#adf" font-size="9">Module I²C PCF8574</text>
+          <!-- LCD pins -->
+          <circle cx="510" cy="120" r="3" fill="#f87"/> <!-- VCC -->
+          <circle cx="510" cy="135" r="3" fill="#555"/> <!-- GND -->
+          <circle cx="510" cy="150" r="3" fill="#7ef"/> <!-- SDA -->
+          <circle cx="510" cy="165" r="3" fill="#fa7"/> <!-- SCL -->
+
+          <!-- Pull-up resistor for DHT22 -->
+          <rect x="215" y="128" width="30" height="14" rx="3" fill="#c8860a" stroke="#ffa" stroke-width="1"/>
+          <text x="230" y="138" text-anchor="middle" fill="#fff" font-size="9">4.7kΩ</text>
+          <text x="230" y="152" text-anchor="middle" fill="#ffa" font-size="8">pull-up</text>
+
+          <!-- WIRES -->
+          <!-- DHT22 VCC → 3V3 -->
+          <line x1="160" y1="115" x2="200" y2="115" stroke="#f87" stroke-width="1.8"/>
+          <line x1="200" y1="115" x2="200" y2="75" stroke="#f87" stroke-width="1.8"/>
+          <line x1="200" y1="75" x2="260" y2="75" stroke="#f87" stroke-width="1.8"/>
+          <line x1="260" y1="75" x2="260" y2="175" stroke="#f87" stroke-width="1.8"/>
+          <line x1="260" y1="175" x2="280" y2="175" stroke="#f87" stroke-width="1.8"/>
+          <!-- DHT22 GND -->
+          <line x1="160" y1="130" x2="205" y2="130" stroke="#555" stroke-width="1.8"/>
+          <line x1="205" y1="130" x2="205" y2="360" stroke="#555" stroke-width="1.8" stroke-dasharray="4,2"/>
+          <text x="207" y="370" fill="#888" font-size="9">GND commun</text>
+          <!-- DHT22 DATA through pull-up -->
+          <line x1="160" y1="145" x2="215" y2="145" stroke="#ffa" stroke-width="1.8"/>
+          <line x1="245" y1="142" x2="260" y2="142" stroke="#ffa" stroke-width="1.8"/>
+          <line x1="260" y1="142" x2="260" y2="235" stroke="#ffa" stroke-width="1.8"/>
+          <line x1="260" y1="235" x2="280" y2="235" stroke="#ffa" stroke-width="1.8"/>
+          <!-- pull-up top to 3V3 line -->
+          <line x1="230" y1="128" x2="230" y2="75" stroke="#f87" stroke-width="1" stroke-dasharray="3,2"/>
+
+          <!-- BMP280 VCC -->
+          <line x1="160" y1="225" x2="200" y2="225" stroke="#f87" stroke-width="1.8"/>
+          <line x1="200" y1="225" x2="200" y2="75" stroke="#f87" stroke-width="1" stroke-dasharray="3,2"/>
+          <!-- BMP280 GND -->
+          <line x1="160" y1="240" x2="205" y2="240" stroke="#555" stroke-width="1.8"/>
+          <!-- BMP280 SDA -->
+          <line x1="160" y1="255" x2="270" y2="255" stroke="#7ef" stroke-width="1.8"/>
+          <line x1="270" y1="255" x2="270" y2="205" stroke="#7ef" stroke-width="1.8"/>
+          <line x1="270" y1="205" x2="280" y2="205" stroke="#7ef" stroke-width="1.8"/>
+          <!-- BMP280 SCL -->
+          <line x1="160" y1="270" x2="275" y2="270" stroke="#fa7" stroke-width="1.8"/>
+          <line x1="275" y1="270" x2="275" y2="220" stroke="#fa7" stroke-width="1.8"/>
+          <line x1="275" y1="220" x2="280" y2="220" stroke="#fa7" stroke-width="1.8"/>
+
+          <!-- LCD SDA, SCL from ESP32 right side through I2C bus -->
+          <line x1="440" y1="175" x2="500" y2="175" stroke="#f87" stroke-width="1.8"/>
+          <line x1="500" y1="175" x2="500" y2="120" stroke="#f87" stroke-width="1.8"/>
+          <line x1="500" y1="120" x2="510" y2="120" stroke="#f87" stroke-width="1.8"/>
+          <!-- GND LCD -->
+          <line x1="440" y1="190" x2="505" y2="190" stroke="#555" stroke-width="1.8"/>
+          <line x1="505" y1="190" x2="505" y2="135" stroke="#555" stroke-width="1.8"/>
+          <line x1="505" y1="135" x2="510" y2="135" stroke="#555" stroke-width="1.8"/>
+          <!-- I2C SDA from D21 to LCD & BMP on same bus -->
+          <line x1="280" y1="205" x2="268" y2="205" stroke="#7ef" stroke-width="1"/>
+          <!-- indicate shared I2C bus -->
+          <text x="360" y="95" text-anchor="middle" fill="#7ef" font-size="9">Bus I²C partagé (SDA/SCL)</text>
+          <!-- SDA to LCD -->
+          <line x1="440" y1="205" x2="495" y2="205" stroke="#7ef" stroke-width="1.8"/>
+          <line x1="495" y1="205" x2="495" y2="150" stroke="#7ef" stroke-width="1.8"/>
+          <line x1="495" y1="150" x2="510" y2="150" stroke="#7ef" stroke-width="1.8"/>
+          <!-- SCL to LCD -->
+          <line x1="440" y1="220" x2="490" y2="220" stroke="#fa7" stroke-width="1.8"/>
+          <line x1="490" y1="220" x2="490" y2="165" stroke="#fa7" stroke-width="1.8"/>
+          <line x1="490" y1="165" x2="510" y2="165" stroke="#fa7" stroke-width="1.8"/>
+
+          <!-- USB Power input -->
+          <rect x="330" y="290" width="60" height="30" rx="5" fill="#444" stroke="#888" stroke-width="1"/>
+          <text x="360" y="309" text-anchor="middle" fill="#fff" font-size="9">USB 5V</text>
+          <line x1="360" y1="290" x2="360" y2="260" stroke="#f87" stroke-width="1.5" stroke-dasharray="3,2"/>
+
+          <!-- Legend -->
+          <rect x="20" y="310" width="200" height="60" rx="6" fill="white" stroke="#ddd" stroke-width="1"/>
+          <text x="30" y="326" fill="#333" font-size="10" font-weight="bold">Légende</text>
+          <line x1="30" y1="336" x2="55" y2="336" stroke="#f87" stroke-width="2"/><text x="60" y="340" fill="#555" font-size="9">+3.3V / +5V (rouge)</text>
+          <line x1="30" y1="350" x2="55" y2="350" stroke="#555" stroke-width="2"/><text x="60" y="354" fill="#555" font-size="9">GND (noir)</text>
+          <line x1="30" y1="362" x2="55" y2="362" stroke="#7ef" stroke-width="2"/><text x="60" y="366" fill="#555" font-size="9">SDA I²C (bleu clair)</text>
+          <line x1="120" y1="362" x2="145" y2="362" stroke="#fa7" stroke-width="2"/><text x="150" y="366" fill="#555" font-size="9">SCL (orange)</text>
+          <line x1="120" y1="350" x2="145" y2="350" stroke="#ffa" stroke-width="2"/><text x="150" y="354" fill="#555" font-size="9">DATA DHT (jaune)</text>
+        </svg>
+        <p class="diagram-caption">Fig. 1.1 — Schéma électrique Station Météo Connectée (ESP32 + DHT22 + BMP280 + LCD I²C)</p>
+      </div>
+
+      <div class="question-block" onclick="toggleAnswer(this)">
+        <div class="q-label">❓ Question 1</div><div class="q-text">Quel est le rôle du capteur DHT22 dans ce montage ?</div><div class="toggle-icon">+</div>
+      </div>
+      <div class="answer-block"><div class="a-label">✅ Réponse attendue</div>
+        <p>Le capteur <strong>DHT22</strong> mesure simultanément la <strong>température</strong> (−40 à +80 °C) et l'<strong>humidité relative</strong> (0–100 %). Il communique via un protocole numérique <strong>1-wire</strong> sur une seule broche de données, ce qui simplifie le câblage. Il intègre un CAN interne et renvoie directement des valeurs numériques calibrées.</p>
+      </div>
+
+      <div class="question-block" onclick="toggleAnswer(this)">
+        <div class="q-label">❓ Question 2</div><div class="q-text">Pourquoi utilise-t-on une résistance de tirage (pull-up) de 4,7 kΩ sur la broche DATA du DHT22 ?</div><div class="toggle-icon">+</div>
+      </div>
+      <div class="answer-block"><div class="a-label">✅ Réponse attendue</div>
+        <p>La résistance pull-up maintient la ligne à l'état logique <strong>haut (1)</strong> au repos. Sans elle, la broche serait flottante, générant des lectures parasites. La valeur <strong>4,7 kΩ</strong> est recommandée : trop faible → courant excessif ; trop élevée → signal déformé.</p>
+      </div>
+
+      <div class="question-block" onclick="toggleAnswer(this)">
+        <div class="q-label">❓ Question 3</div><div class="q-text">Qu'est-ce que le bus I²C et quel est son avantage ici pour relier BMP280 et LCD ?</div><div class="toggle-icon">+</div>
+      </div>
+      <div class="answer-block"><div class="a-label">✅ Réponse attendue</div>
+        <p>Le bus <strong>I²C</strong> (Inter-Integrated Circuit) utilise seulement <strong>2 fils</strong> (SDA = données, SCL = horloge) pour connecter jusqu'à 127 appareils. Chaque composant a une <strong>adresse unique</strong> (BMP280 : 0x76 ou 0x77 ; LCD : 0x27 ou 0x3F). Cela économise les broches GPIO : BMP280 et LCD partagent les mêmes fils SDA et SCL de l'ESP32.</p>
+      </div>
+      <div class="student-area"><label>📝 Votre analyse du schéma électrique</label>
+        <textarea placeholder="Décrivez les composants, les connexions et le fonctionnement général du schéma..."></textarea>
+      </div>
+    </div>
+
+    <!-- 1.2 ALGORIGRAMME -->
+    <div class="subsection">
+      <div class="subsection-title"><span class="subsection-icon icon-algo">🔄</span>2 — Algorigramme</div>
+      <p class="context">Algorithme de fonctionnement complet du programme de la station météo.</p>
+      <div class="diagram-wrap">
+        <svg viewBox="0 0 400 560" xmlns="http://www.w3.org/2000/svg" font-family="Arial,sans-serif" font-size="11">
+          <rect width="400" height="560" fill="#fafafa"/>
+          <!-- START -->
+          <ellipse cx="200" cy="35" rx="70" ry="22" fill="#1a1a2e" stroke="#457b9d" stroke-width="2"/>
+          <text x="200" y="40" text-anchor="middle" fill="white" font-weight="bold">DÉBUT</text>
+          <line x1="200" y1="57" x2="200" y2="80" stroke="#457b9d" stroke-width="1.5" marker-end="url(#arr)"/>
+
+          <!-- INIT -->
+          <rect x="120" y="80" width="160" height="45" rx="5" fill="#457b9d" stroke="#2c5f8a" stroke-width="1.5"/>
+          <text x="200" y="98" text-anchor="middle" fill="white" font-weight="bold">INITIALISATION</text>
+          <text x="200" y="113" text-anchor="middle" fill="#d0e8ff" font-size="9">Capteurs, LCD, WiFi</text>
+          <line x1="200" y1="125" x2="200" y2="148" stroke="#457b9d" stroke-width="1.5" marker-end="url(#arr)"/>
+
+          <!-- READ SENSORS -->
+          <rect x="110" y="148" width="180" height="45" rx="5" fill="#2a9d8f" stroke="#1e7a6e" stroke-width="1.5"/>
+          <text x="200" y="166" text-anchor="middle" fill="white" font-weight="bold">LECTURE CAPTEURS</text>
+          <text x="200" y="181" text-anchor="middle" fill="#cef5f0" font-size="9">DHT22 → T°, HR | BMP280 → P</text>
+          <line x1="200" y1="193" x2="200" y2="218" stroke="#457b9d" stroke-width="1.5" marker-end="url(#arr)"/>
+
+          <!-- TEST valid -->
+          <polygon points="200,218 310,248 200,278 90,248" fill="#e9c46a" stroke="#c9a420" stroke-width="1.5"/>
+          <text x="200" y="245" text-anchor="middle" fill="#333" font-weight="bold">Valeurs</text>
+          <text x="200" y="258" text-anchor="middle" fill="#333" font-weight="bold">valides ?</text>
+          <!-- NON branch -->
+          <line x1="90" y1="248" x2="40" y2="248" stroke="#e63946" stroke-width="1.5"/>
+          <line x1="40" y1="248" x2="40" y2="175" stroke="#e63946" stroke-width="1.5"/>
+          <line x1="40" y1="175" x2="110" y2="175" stroke="#e63946" stroke-width="1.5" marker-end="url(#arr)"/>
+          <text x="58" y="240" fill="#e63946" font-size="10" font-weight="bold">NON</text>
+          <!-- OUI -->
+          <line x1="200" y1="278" x2="200" y2="300" stroke="#2a9d8f" stroke-width="1.5" marker-end="url(#arr)"/>
+          <text x="210" y="292" fill="#2a9d8f" font-size="10" font-weight="bold">OUI</text>
+
+          <!-- DISPLAY LCD -->
+          <rect x="110" y="300" width="180" height="45" rx="5" fill="#6d4c41" stroke="#4e342e" stroke-width="1.5"/>
+          <text x="200" y="318" text-anchor="middle" fill="white" font-weight="bold">AFFICHAGE LCD</text>
+          <text x="200" y="333" text-anchor="middle" fill="#ffd" font-size="9">T°, HR, Pression</text>
+          <line x1="200" y1="345" x2="200" y2="368" stroke="#457b9d" stroke-width="1.5" marker-end="url(#arr)"/>
+
+          <!-- TEST WiFi -->
+          <polygon points="200,368 310,398 200,428 90,398" fill="#e9c46a" stroke="#c9a420" stroke-width="1.5"/>
+          <text x="200" y="395" text-anchor="middle" fill="#333" font-weight="bold">WiFi</text>
+          <text x="200" y="408" text-anchor="middle" fill="#333" font-weight="bold">connecté ?</text>
+          <!-- OUI WiFi -->
+          <line x1="310" y1="398" x2="360" y2="398" stroke="#2a9d8f" stroke-width="1.5"/>
+          <rect x="340" y="380" width="45" height="36" rx="4" fill="#2a9d8f" stroke="#1e7a6e" stroke-width="1"/>
+          <text x="362" y="396" text-anchor="middle" fill="white" font-size="9" font-weight="bold">Envoi</text>
+          <text x="362" y="409" text-anchor="middle" fill="#cef" font-size="8">WiFi/MQTT</text>
+          <text x="325" y="392" fill="#2a9d8f" font-size="10" font-weight="bold">OUI</text>
+          <!-- NON WiFi -->
+          <text x="150" y="443" fill="#e63946" font-size="10" font-weight="bold">NON</text>
+          <line x1="200" y1="428" x2="200" y2="448" stroke="#e63946" stroke-width="1.5" marker-end="url(#arr)"/>
+
+          <!-- DELAY -->
+          <rect x="130" y="448" width="140" height="40" rx="5" fill="#555" stroke="#333" stroke-width="1.5"/>
+          <text x="200" y="463" text-anchor="middle" fill="white" font-weight="bold">ATTENTE</text>
+          <text x="200" y="478" text-anchor="middle" fill="#ccc" font-size="9">delay(10 000 ms)</text>
+
+          <!-- Loop back arrow -->
+          <line x1="200" y1="488" x2="200" y2="505" stroke="#457b9d" stroke-width="1.5"/>
+          <line x1="200" y1="505" x2="75" y2="505" stroke="#457b9d" stroke-width="1.5"/>
+          <line x1="75" y1="505" x2="75" y2="162" stroke="#457b9d" stroke-width="1.5"/>
+          <line x1="75" y1="162" x2="110" y2="162" stroke="#457b9d" stroke-width="1.5" marker-end="url(#arr)"/>
+          <text x="50" y="340" fill="#457b9d" font-size="10" transform="rotate(-90 50 340)">Boucle infinie</text>
+
+          <defs>
+            <marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+              <path d="M0,0 L0,6 L8,3 z" fill="#457b9d"/>
+            </marker>
+          </defs>
+        </svg>
+        <p class="diagram-caption">Fig. 1.2 — Algorigramme Station Météo Connectée</p>
+      </div>
+
+      <div class="question-block" onclick="toggleAnswer(this)">
+        <div class="q-label">❓ Question 1</div><div class="q-text">Quelles formes géométriques représentent un test et une action dans un algorigramme ?</div><div class="toggle-icon">+</div>
+      </div>
+      <div class="answer-block"><div class="a-label">✅ Réponse attendue</div>
+        <ul>
+          <li><strong>Losange</strong> → test / condition (question oui/non)</li>
+          <li><strong>Rectangle</strong> → action / traitement</li>
+          <li><strong>Ovale</strong> → début / fin</li>
+          <li><strong>Parallélogramme</strong> → entrée / sortie (lecture, affichage)</li>
+        </ul>
+      </div>
+
+      <div class="question-block" onclick="toggleAnswer(this)">
+        <div class="q-label">❓ Question 2</div><div class="q-text">Pourquoi le test « Valeurs valides ? » est-il important avant l'affichage ?</div><div class="toggle-icon">+</div>
+      </div>
+      <div class="answer-block"><div class="a-label">✅ Réponse attendue</div>
+        <p>Le DHT22 renvoie parfois des valeurs <strong>NaN</strong> (Not a Number) en cas d'échec de lecture. Sans ce test, le programme afficherait des erreurs sur l'écran ou enverrait des données corrompues au serveur. Ce test garantit la <strong>robustesse</strong> du programme.</p>
+      </div>
+
+      <div class="question-block" onclick="toggleAnswer(this)">
+        <div class="q-label">❓ Question 3</div><div class="q-text">Pourquoi met-on un délai de 10 secondes dans la boucle principale ?</div><div class="toggle-icon">+</div>
+      </div>
+      <div class="answer-block"><div class="a-label">✅ Réponse attendue</div>
+        <p>Le DHT22 nécessite un minimum de <strong>2 secondes</strong> entre deux lectures. Un délai de 10 s est raisonnable pour une station météo car la température varie lentement. Cela réduit aussi la consommation énergétique et le trafic réseau si les données sont envoyées en WiFi.</p>
+      </div>
+      <div class="student-area"><label>📝 Votre description de l'algorigramme</label>
+        <textarea placeholder="Décrivez les étapes du programme dans l'ordre logique..."></textarea>
+      </div>
+    </div>
+
+    <!-- 1.3 MODÉLISATION 3D -->
+    <div class="subsection">
+      <div class="subsection-title"><span class="subsection-icon icon-3d">📦</span>3 — Modélisation 3D</div>
+      <p class="context">Boîtier de la station météo conçu en CAO — vue isométrique avec détails des ouvertures.</p>
+      <div class="diagram-wrap">
+        <svg viewBox="0 0 600 340" xmlns="http://www.w3.org/2000/svg" font-family="Arial,sans-serif" font-size="11">
+          <rect width="600" height="340" fill="#f5f5f0"/>
+          <!-- Isometric box - front face -->
+          <polygon points="160,200 340,200 340,100 160,100" fill="#cfd8dc" stroke="#90a4ae" stroke-width="1.5"/>
+          <!-- top face -->
+          <polygon points="160,100 340,100 400,55 220,55" fill="#eceff1" stroke="#90a4ae" stroke-width="1.5"/>
+          <!-- right face -->
+          <polygon points="340,200 400,155 400,55 340,100" fill="#b0bec5" stroke="#90a4ae" stroke-width="1.5"/>
+
+          <!-- LCD window front -->
+          <rect x="185" y="115" width="110" height="55" rx="4" fill="#1a3a2a" stroke="#2a9d8f" stroke-width="1.5"/>
+          <rect x="190" y="120" width="100" height="45" rx="2" fill="#2c5f3a"/>
+          <text x="240" y="139" text-anchor="middle" fill="#7eff7e" font-size="8">Temp: 22.5°C</text>
+          <text x="240" y="152" text-anchor="middle" fill="#5dcc5d" font-size="8">Hum:  58% 984hPa</text>
+          <text x="240" y="108" text-anchor="middle" fill="#607d8b" font-size="8">Écran LCD 16×2</text>
+
+          <!-- Ventilation holes front (temperature sensor needs airflow) -->
+          <circle cx="190" cy="180" r="3" fill="#90a4ae"/>
+          <circle cx="202" cy="180" r="3" fill="#90a4ae"/>
+          <circle cx="214" cy="180" r="3" fill="#90a4ae"/>
+          <circle cx="190" cy="190" r="3" fill="#90a4ae"/>
+          <circle cx="202" cy="190" r="3" fill="#90a4ae"/>
+          <circle cx="214" cy="190" r="3" fill="#90a4ae"/>
+          <text x="202" y="207" text-anchor="middle" fill="#607d8b" font-size="8">Grille ventilation</text>
+
+          <!-- USB port right face -->
+          <rect x="348" y="140" width="18" height="10" rx="2" fill="#444" stroke="#222" stroke-width="1"/>
+          <text x="390" y="148" fill="#607d8b" font-size="8">Port USB</text>
+
+          <!-- DHT22 probe hole top face -->
+          <ellipse cx="290" cy="70" rx="12" ry="6" fill="#9e9e9e" stroke="#757575" stroke-width="1"/>
+          <text x="290" y="50" text-anchor="middle" fill="#607d8b" font-size="8">Ouverture capteur</text>
+          <line x1="290" y1="52" x2="290" y2="63" stroke="#607d8b" stroke-width="1" stroke-dasharray="2,1"/>
+
+          <!-- Mounting screws corners -->
+          <circle cx="168" cy="108" r="4" fill="#78909c" stroke="#546e7a" stroke-width="1"/>
+          <circle cx="332" cy="108" r="4" fill="#78909c" stroke="#546e7a" stroke-width="1"/>
+          <circle cx="168" cy="192" r="4" fill="#78909c" stroke="#546e7a" stroke-width="1"/>
+          <circle cx="332" cy="192" r="4" fill="#78909c" stroke="#546e7a" stroke-width="1"/>
+          <text x="155" y="216" fill="#607d8b" font-size="8">Vis M3</text>
+
+          <!-- Dimensions annotations -->
+          <!-- Width -->
+          <line x1="160" y1="220" x2="340" y2="220" stroke="#e63946" stroke-width="1"/>
+          <line x1="160" y1="215" x2="160" y2="225" stroke="#e63946" stroke-width="1"/>
+          <line x1="340" y1="215" x2="340" y2="225" stroke="#e63946" stroke-width="1"/>
+          <text x="250" y="233" text-anchor="middle" fill="#e63946" font-size="9" font-weight="bold">180 mm</text>
+          <!-- Height -->
+          <line x1="140" y1="100" x2="140" y2="200" stroke="#457b9d" stroke-width="1"/>
+          <line x1="135" y1="100" x2="145" y2="100" stroke="#457b9d" stroke-width="1"/>
+          <line x1="135" y1="200" x2="145" y2="200" stroke="#457b9d" stroke-width="1"/>
+          <text x="125" y="155" text-anchor="middle" fill="#457b9d" font-size="9" font-weight="bold" transform="rotate(-90 125 155)">100 mm</text>
+          <!-- Depth -->
+          <line x1="340" y1="100" x2="400" y2="55" stroke="#2a9d8f" stroke-width="1"/>
+          <text x="385" y="85" fill="#2a9d8f" font-size="9" font-weight="bold">80 mm</text>
+
+          <!-- Material label -->
+          <rect x="430" y="100" width="150" height="120" rx="8" fill="white" stroke="#ddd" stroke-width="1"/>
+          <text x="505" y="120" text-anchor="middle" fill="#333" font-size="10" font-weight="bold">Spécifications</text>
+          <text x="440" y="138" fill="#555" font-size="9">Matériau : PLA / PETG</text>
+          <text x="440" y="152" fill="#555" font-size="9">Impression FDM 0.2mm</text>
+          <text x="440" y="166" fill="#555" font-size="9">Finition : poncé + peint</text>
+          <text x="440" y="180" fill="#555" font-size="9">Étanchéité : IP44</text>
+          <text x="440" y="194" fill="#555" font-size="9">Fixation : 4×vis M3</text>
+          <text x="440" y="208" fill="#555" font-size="9">Couleur : Gris RAL 7035</text>
+
+          <text x="300" y="300" text-anchor="middle" fill="#333" font-size="12" font-weight="bold">Vue isométrique — Boîtier Station Météo</text>
+          <text x="300" y="318" text-anchor="middle" fill="#607d8b" font-size="9">Modélisé sous SolidWorks / Fusion 360</text>
+        </svg>
+        <p class="diagram-caption">Fig. 1.3 — Modélisation 3D du boîtier de la station météo (vue isométrique cotée)</p>
+      </div>
+
+      <div class="question-block" onclick="toggleAnswer(this)">
+        <div class="q-label">❓ Question 1</div><div class="q-text">Quels logiciels de CAO sont utilisés en STI2D et quelles contraintes doit respecter ce boîtier ?</div><div class="toggle-icon">+</div>
+      </div>
+      <div class="answer-block"><div class="a-label">✅ Réponse attendue</div>
+        <p><strong>Logiciels :</strong> SolidWorks, Fusion 360, FreeCAD, Tinkercad. <br><strong>Contraintes du boîtier :</strong></p>
+        <ul>
+          <li>Loger la carte ESP32, l'écran LCD, les capteurs</li>
+          <li>Ouvertures pour la ventilation (sinon T° faussée)</li>
+          <li>Fenêtre pour l'écran LCD visible de l'extérieur</li>
+          <li>Orifice pour le port USB (alimentation / programmation)</li>
+          <li>Si en extérieur : indice de protection IP44 minimum</li>
+        </ul>
+      </div>
+      <div class="question-block" onclick="toggleAnswer(this)">
+        <div class="q-label">❓ Question 2</div><div class="q-text">Qu'est-ce que la cotation fonctionnelle et pourquoi est-elle indispensable ?</div><div class="toggle-icon">+</div>
+      </div>
+      <div class="answer-block"><div class="a-label">✅ Réponse attendue</div>
+        <p>La <strong>cotation fonctionnelle</strong> indique toutes les dimensions nécessaires au bon fonctionnement et à la fabrication : longueurs, largeurs, diamètres de perçages, tolérances. Elle garantit que la pièce imprimée ou usinée a exactement les bonnes dimensions pour s'assembler correctement.</p>
+      </div>
+      <div class="student-area"><label>📝 Votre description de la modélisation 3D</label>
+        <textarea placeholder="Décrivez les choix de conception, matériaux, contraintes respectées..."></textarea>
+      </div>
+    </div>
+
+    <!-- 1.4 SysML -->
+    <div class="subsection">
+      <div class="subsection-title"><span class="subsection-icon icon-sysml">🔗</span>4 — Diagramme SysML (BDD)</div>
+      <p class="context">Diagramme de définition de blocs du système Station Météo.</p>
+      <div class="diagram-wrap">
+        <svg viewBox="0 0 680 360" xmlns="http://www.w3.org/2000/svg" font-family="Arial,sans-serif" font-size="11">
+          <rect width="680" height="360" fill="#fafafa"/>
+          <!-- System block -->
+          <rect x="230" y="20" width="220" height="60" rx="4" fill="#1a1a2e" stroke="#457b9d" stroke-width="2"/>
+          <rect x="230" y="20" width="220" height="20" rx="4" fill="#457b9d"/>
+          <text x="340" y="34" text-anchor="middle" fill="white" font-size="9">«block»</text>
+          <text x="340" y="57" text-anchor="middle" fill="white" font-weight="bold" font-size="13">Station Météo</text>
+          <text x="340" y="73" text-anchor="middle" fill="#7ecfff" font-size="9">Système principal</text>
+
+          <!-- Composition lines from system -->
+          <line x1="340" y1="80" x2="340" y2="100" stroke="#457b9d" stroke-width="1.5"/>
+          <line x1="80" y1="100" x2="600" y2="100" stroke="#457b9d" stroke-width="1.5"/>
+
+          <!-- Block: Acquisition -->
+          <line x1="80" y1="100" x2="80" y2="120" stroke="#457b9d" stroke-width="1.5"/>
+          <rect x="20" y="120" width="120" height="70" rx="4" fill="#2a9d8f" stroke="#1e7a6e" stroke-width="1.5"/>
+          <rect x="20" y="120" width="120" height="18" rx="4" fill="#1e7a6e"/>
+          <text x="80" y="132" text-anchor="middle" fill="white" font-size="8">«block»</text>
+          <text x="80" y="150" text-anchor="middle" fill="white" font-weight="bold">Acquisition</text>
+          <text x="80" y="164" text-anchor="middle" fill="#cef" font-size="8">DHT22</text>
+          <text x="80" y="176" text-anchor="middle" fill="#cef" font-size="8">BMP280</text>
+          <!-- diamond composition -->
+          <polygon points="80,100 86,108 80,116 74,108" fill="#457b9d"/>
+
+          <!-- Block: Traitement -->
+          <line x1="220" y1="100" x2="220" y2="120" stroke="#457b9d" stroke-width="1.5"/>
+          <rect x="160" y="120" width="120" height="70" rx="4" fill="#457b9d" stroke="#2c5f8a" stroke-width="1.5"/>
+          <rect x="160" y="120" width="120" height="18" rx="4" fill="#2c5f8a"/>
+          <text x="220" y="132" text-anchor="middle" fill="white" font-size="8">«block»</text>
+          <text x="220" y="150" text-anchor="middle" fill="white" font-weight="bold">Traitement</text>
+          <text x="220" y="164" text-anchor="middle" fill="#d0e8ff" font-size="8">ESP32</text>
+          <text x="220" y="176" text-anchor="middle" fill="#d0e8ff" font-size="8">Programme Arduino</text>
+          <polygon points="220,100 226,108 220,116 214,108" fill="#457b9d"/>
+
+          <!-- Block: Affichage -->
+          <line x1="370" y1="100" x2="370" y2="120" stroke="#457b9d" stroke-width="1.5"/>
+          <rect x="310" y="120" width="120" height="70" rx="4" fill="#6d4c41" stroke="#4e342e" stroke-width="1.5"/>
+          <rect x="310" y="120" width="120" height="18" rx="4" fill="#4e342e"/>
+          <text x="370" y="132" text-anchor="middle" fill="white" font-size="8">«block»</text>
+          <text x="370" y="150" text-anchor="middle" fill="white" font-weight="bold">Affichage</text>
+          <text x="370" y="164" text-anchor="middle" fill="#ffd" font-size="8">LCD 16×2 I²C</text>
+          <text x="370" y="176" text-anchor="middle" fill="#ffd" font-size="8">Interface utilisateur</text>
+          <polygon points="370,100 376,108 370,116 364,108" fill="#457b9d"/>
+
+          <!-- Block: Communication -->
+          <line x1="530" y1="100" x2="530" y2="120" stroke="#457b9d" stroke-width="1.5"/>
+          <rect x="470" y="120" width="120" height="70" rx="4" fill="#e63946" stroke="#b02030" stroke-width="1.5"/>
+          <rect x="470" y="120" width="120" height="18" rx="4" fill="#b02030"/>
+          <text x="530" y="132" text-anchor="middle" fill="white" font-size="8">«block»</text>
+          <text x="530" y="150" text-anchor="middle" fill="white" font-weight="bold">Communication</text>
+          <text x="530" y="164" text-anchor="middle" fill="#fcc" font-size="8">WiFi 802.11 b/g/n</text>
+          <text x="530" y="176" text-anchor="middle" fill="#fcc" font-size="8">Protocole MQTT/HTTP</text>
+          <polygon points="530,100 536,108 530,116 524,108" fill="#457b9d"/>
+
+          <!-- Block: Alimentation -->
+          <line x1="600" y1="100" x2="600" y2="120" stroke="#457b9d" stroke-width="1.5"/>
+          <rect x="580" y="120" width="80" height="70" rx="4" fill="#555" stroke="#333" stroke-width="1.5"/>
+          <rect x="580" y="120" width="80" height="18" rx="4" fill="#333"/>
+          <text x="620" y="132" text-anchor="middle" fill="white" font-size="8">«block»</text>
+          <text x="620" y="150" text-anchor="middle" fill="white" font-weight="bold">Alim.</text>
+          <text x="620" y="164" text-anchor="middle" fill="#ccc" font-size="8">USB 5V</text>
+          <text x="620" y="176" text-anchor="middle" fill="#ccc" font-size="8">ou Batterie</text>
+          <polygon points="600,100 606,108 600,116 594,108" fill="#457b9d"/>
+
+          <!-- IBD Flux section -->
+          <rect x="20" y="230" width="640" height="110" rx="8" fill="#f0f8ff" stroke="#457b9d" stroke-width="1" stroke-dasharray="5,3"/>
+          <text x="30" y="248" fill="#457b9d" font-size="10" font-weight="bold">IBD — Flux entre blocs</text>
+
+          <!-- Flux arrows -->
+          <!-- Acquisition → Traitement -->
+          <rect x="40" y="260" width="100" height="25" rx="3" fill="#2a9d8f" opacity="0.7"/>
+          <text x="90" y="276" text-anchor="middle" fill="white" font-size="8">Acquisition</text>
+          <line x1="140" y1="272" x2="175" y2="272" stroke="#333" stroke-width="1.5" marker-end="url(#arr2)"/>
+          <text x="157" y="268" text-anchor="middle" fill="#333" font-size="8">signal numérique</text>
+          <rect x="175" y="260" width="100" height="25" rx="3" fill="#457b9d" opacity="0.7"/>
+          <text x="225" y="276" text-anchor="middle" fill="white" font-size="8">Traitement</text>
+
+          <!-- Traitement → Affichage -->
+          <line x1="275" y1="272" x2="310" y2="272" stroke="#333" stroke-width="1.5" marker-end="url(#arr2)"/>
+          <text x="292" y="268" text-anchor="middle" fill="#333" font-size="8">I²C data</text>
+          <rect x="310" y="260" width="100" height="25" rx="3" fill="#6d4c41" opacity="0.7"/>
+          <text x="360" y="276" text-anchor="middle" fill="white" font-size="8">Affichage</text>
+
+          <!-- Traitement → Communication -->
+          <line x1="225" y1="285" x2="225" y2="300" stroke="#333" stroke-width="1.5"/>
+          <line x1="225" y1="300" x2="460" y2="300" stroke="#333" stroke-width="1.5" marker-end="url(#arr2)"/>
+          <text x="342" y="296" text-anchor="middle" fill="#333" font-size="8">données traitées → WiFi</text>
+          <rect x="460" y="288" width="100" height="25" rx="3" fill="#e63946" opacity="0.7"/>
+          <text x="510" y="304" text-anchor="middle" fill="white" font-size="8">Communication</text>
+
+          <!-- Alimentation → all (energy flux) -->
+          <text x="30" y="328" fill="#e63946" font-size="9">Flux énergie :</text>
+          <line x1="100" y1="325" x2="560" y2="325" stroke="#f87" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arr3)"/>
+          <text x="330" y="322" text-anchor="middle" fill="#e63946" font-size="8">5V USB → tous les blocs</text>
+
+          <defs>
+            <marker id="arr2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+              <path d="M0,0 L0,6 L8,3 z" fill="#333"/>
+            </marker>
+            <marker id="arr3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+              <path d="M0,0 L0,6 L8,3 z" fill="#f87"/>
+            </marker>
+          </defs>
+
+          <text x="340" y="215" text-anchor="middle" fill="#607d8b" font-size="9">◆ = composition (le bloc enfant fait partie du bloc parent)</text>
+        </svg>
+        <p class="diagram-caption">Fig. 1.4 — Diagramme SysML BDD + IBD de la Station Météo</p>
+      </div>
+
+      <div class="question-block" onclick="toggleAnswer(this)">
+        <div class="q-label">❓ Question 1</div><div class="q-text">Qu'est-ce que le SysML et quelle est la différence entre BDD et IBD ?</div><div class="toggle-icon">+</div>
+      </div>
+      <div class="answer-block"><div class="a-label">✅ Réponse attendue</div>
+        <ul>
+          <li><strong>BDD</strong> (Block Definition Diagram) : définit les blocs et leur hiérarchie. Répond à "Quels sont les composants ?"</li>
+          <li><strong>IBD</strong> (Internal Block Diagram) : montre les flux (énergie, données) entre blocs. Répond à "Comment interagissent-ils ?"</li>
+        </ul>
+      </div>
+      <div class="question-block" onclick="toggleAnswer(this)">
+        <div class="q-label">❓ Question 2</div><div class="q-text">Identifiez les flux matière, énergie et information dans ce système.</div><div class="toggle-icon">+</div>
+      </div>
+      <div class="answer-block"><div class="a-label">✅ Réponse attendue</div>
+        <ul>
+          <li><strong>Matière</strong> : aucune (système purement électronique)</li>
+          <li><strong>Énergie</strong> : 5V USB → ESP32 → capteurs + LCD + module WiFi</li>
+          <li><strong>Information</strong> : DHT22 → signal 1-wire → ESP32 | BMP280 → I²C → ESP32 | ESP32 → I²C → LCD | ESP32 → WiFi → serveur</li>
+        </ul>
+      </div>
+      <div class="student-area"><label>📝 Votre explication du diagramme SysML</label>
+        <textarea placeholder="Expliquez les blocs du système et les flux échangés..."></textarea>
+      </div>
+    </div>
+  </div><!-- end project-body -->
+</div><!-- end project-card 1 -->
+
+
+<!-- ======================================================= -->
+<!-- PROJET 2 : MINI SERRE                                   -->
+<!-- ======================================================= -->
+<div class="project-card" id="p2">
+  <div class="project-header color2">
+    <div class="project-num">02</div>
+    <div class="project-title-block">
+      <h2>Mini Serre Bioclimatique</h2>
+      <p>Contrôle température, humidité sol, arrosage automatique et ventilation</p>
+    </div>
+  </div>
+  <div class="project-body">
+
+    <!-- 2.1 Schéma électrique -->
+    <div class="subsection">
+      <div class="subsection-title"><span class="subsection-icon icon-elec">⚡</span>1 — Schéma électrique</div>
+      <p class="context">Arduino Uno connecté à un capteur d'humidité sol, DHT22, une pompe via relais et un ventilateur via transistor.</p>
+      <div class="diagram-wrap">
+        <svg viewBox="0 0 720 380" xmlns="http://www.w3.org/2000/svg" font-family="monospace" font-size="11">
+          <rect width="720" height="380" fill="#fafafa"/>
+          <defs>
+            <pattern id="grid2" width="20" height="20" patternUnits="userSpaceOnUse">
+              <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#e8e8e8" stroke-width="0.5"/>
+            </pattern>
+            <marker id="arr4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+              <path d="M0,0 L0,6 L8,3 z" fill="#457b9d"/>
+            </marker>
+          </defs>
+          <rect width="720" height="380" fill="url(#grid2)"/>
+
+          <!-- Arduino Uno -->
+          <rect x="270" y="110" width="180" height="150" rx="8" fill="#1a3a1a" stroke="#4caf50" stroke-width="2"/>
+          <text x="360" y="133" text-anchor="middle" fill="white" font-size="13" font-weight="bold">Arduino Uno</text>
+          <!-- Pins left -->
+          <text x="276" y="168" fill="#adf" font-size="8">5V</text>
+          <text x="276" y="183" fill="#adf" font-size="8">GND</text>
+          <text x="276" y="198" fill="#ffa" font-size="8">A0 (Sol)</text>
+          <text x="276" y="213" fill="#ffa" font-size="8">A1 (DHT)</text>
+          <text x="276" y="228" fill="#f87" font-size="8">D7 (Relais)</text>
+          <text x="276" y="243" fill="#f87" font-size="8">D6 (Ventil.)</text>
+          <!-- Pin circles -->
+          <circle cx="270" cy="165" r="3" fill="#f87"/>
+          <circle cx="270" cy="180" r="3" fill="#555"/>
+          <circle cx="270" cy="195" r="3" fill="#ffa"/>
+          <circle cx="270" cy="210" r="3" fill="#ffa"/>
+          <circle cx="270" cy="225" r="3" fill="#f87"/>
+          <circle cx="270" cy="240" r="3" fill="#7ef"/>
+          <!-- USB power -->
+          <rect x="305" y="250" width="50" height="20" rx="4" fill="#333" stroke="#666"/>
+          <text x="330" y="263" text-anchor="middle" fill="#aaa" font-size="8">USB 5V</text>
+
+          <!-- Soil moisture sensor -->
+          <rect x="50" y="90" width="110" height="65" rx="5" fill="#2d3a1a" stroke="#8bc34a" stroke-width="1.5"/>
+          <text x="105" y="110" text-anchor="middle" fill="white" font-size="10" font-weight="bold">Capteur Sol</text>
+          <text x="105" y="124" text-anchor="middle" fill="#adf" font-size="8">Humidité HR%</text>
+          <text x="105" y="138" text-anchor="middle" fill="#8bc34a" font-size="8">Signal analogique</text>
+          <text x="105" y="150" text-anchor="middle" fill="#8bc34a" font-size="8">0–1023 (A0)</text>
+          <!-- Electrodes representation -->
+          <line x1="65" y1="155" x2="65" y2="175" stroke="#8bc34a" stroke-width="2"/>
+          <line x1="80" y1="155" x2="80" y2="175" stroke="#8bc34a" stroke-width="2"/>
+          <text x="72" y="182" text-anchor="middle" fill="#8bc34a" font-size="8">électrodes</text>
+          <!-- soil sensor pins -->
+          <circle cx="160" cy="108" r="3" fill="#f87"/>
+          <circle cx="160" cy="123" r="3" fill="#555"/>
+          <circle cx="160" cy="138" r="3" fill="#ffa"/>
+
+          <!-- DHT22 -->
+          <rect x="50" y="210" width="110" height="60" rx="5" fill="#2d4a1e" stroke="#6dbf3e" stroke-width="1.5"/>
+          <text x="105" y="230" text-anchor="middle" fill="white" font-size="10" font-weight="bold">DHT22</text>
+          <text x="105" y="244" text-anchor="middle" fill="#adf" font-size="8">Temp + Humidité air</text>
+          <text x="105" y="258" text-anchor="middle" fill="#6dbf3e" font-size="8">Signal numérique (A1)</text>
+          <circle cx="160" cy="225" r="3" fill="#f87"/>
+          <circle cx="160" cy="240" r="3" fill="#555"/>
+          <circle cx="160" cy="255" r="3" fill="#ffa"/>
+
+          <!-- Relay module -->
+          <rect x="490" y="90" width="120" height="70" rx="5" fill="#3a1a1a" stroke="#f87" stroke-width="1.5"/>
+          <text x="550" y="112" text-anchor="middle" fill="white" font-size="10" font-weight="bold">Module Relais</text>
+          <text x="550" y="126" text-anchor="middle" fill="#fcc" font-size="8">5V — 250V AC / 10A</text>
+          <text x="550" y="140" text-anchor="middle" fill="#fcc" font-size="8">Isolation galvanique</text>
+          <text x="550" y="154" text-anchor="middle" fill="#fcc" font-size="8">IN : signal TTL D7</text>
+          <!-- relay pins -->
+          <circle cx="490" cy="108" r="3" fill="#f87"/>
+          <circle cx="490" cy="123" r="3" fill="#555"/>
+          <circle cx="490" cy="138" r="3" fill="#7ef"/>
+
+          <!-- Pump -->
+          <rect x="490" y="200" width="120" height="60" rx="5" fill="#1a1a3a" stroke="#7ecfff" stroke-width="1.5"/>
+          <text x="550" y="222" text-anchor="middle" fill="white" font-size="10" font-weight="bold">Pompe 5V</text>
+          <text x="550" y="236" text-anchor="middle" fill="#adf" font-size="8">Débit: 1–3 L/min</text>
+          <text x="550" y="250" text-anchor="middle" fill="#adf" font-size="8">Conso: 200–400 mA</text>
+          <!-- pump connected to relay -->
+          <line x1="550" y1="200" x2="550" y2="160" stroke="#7ecfff" stroke-width="1.5" stroke-dasharray="4,2"/>
+
+          <!-- Transistor + Fan -->
+          <rect x="490" y="295" width="120" height="60" rx="5" fill="#2a2a1a" stroke="#ffeb3b" stroke-width="1.5"/>
+          <text x="550" y="315" text-anchor="middle" fill="white" font-size="10" font-weight="bold">Ventilateur 5V</text>
+          <text x="550" y="329" text-anchor="middle" fill="#ff8" font-size="8">Commande NPN</text>
+          <text x="550" y="343" text-anchor="middle" fill="#ff8" font-size="8">TIP120 / 2N2222</text>
+          <!-- transistor symbol -->
+          <line x1="458" y1="325" x2="490" y2="325" stroke="#ffeb3b" stroke-width="1.5"/>
+          <rect x="440" y="312" width="18" height="26" rx="3" fill="#333" stroke="#ffeb3b" stroke-width="1"/>
+          <text x="449" y="328" text-anchor="middle" fill="#ff8" font-size="8">NPN</text>
+          <text x="449" y="340" text-anchor="middle" fill="#ff8" font-size="7">base</text>
+
+          <!-- Diode flyback for pump motor -->
+          <text x="625" y="200" fill="#ffa" font-size="8">⊣| diode</text>
+          <text x="620" y="212" fill="#ffa" font-size="7">anti-retour</text>
+
+          <!-- Wires -->
+          <!-- Soil sensor VCC -->
+          <line x1="160" y1="108" x2="245" y2="108" stroke="#f87" stroke-width="1.8"/>
+          <line x1="245" y1="108" x2="245" y2="165" stroke="#f87" stroke-width="1.8"/>
+          <line x1="245" y1="165" x2="270" y2="165" stroke="#f87" stroke-width="1.8"/>
+          <!-- Soil sensor GND -->
+          <line x1="160" y1="123" x2="210" y2="123" stroke="#555" stroke-width="1.8"/>
+          <line x1="210" y1="123" x2="210" y2="360" stroke="#555" stroke-width="1.8" stroke-dasharray="4,2"/>
+          <text x="212" y="370" fill="#888" font-size="8">GND commun</text>
+          <!-- Soil sensor DATA A0 -->
+          <line x1="160" y1="138" x2="250" y2="138" stroke="#ffa" stroke-width="1.8"/>
+          <line x1="250" y1="138" x2="250" y2="195" stroke="#ffa" stroke-width="1.8"/>
+          <line x1="250" y1="195" x2="270" y2="195" stroke="#ffa" stroke-width="1.8"/>
+          <!-- DHT22 VCC -->
+          <line x1="160" y1="225" x2="245" y2="225" stroke="#f87" stroke-width="1.5" stroke-dasharray="3,2"/>
+          <!-- DHT22 DATA A1 -->
+          <line x1="160" y1="255" x2="255" y2="255" stroke="#ffa" stroke-width="1.8"/>
+          <line x1="255" y1="255" x2="255" y2="210" stroke="#ffa" stroke-width="1.8"/>
+          <line x1="255" y1="210" x2="270" y2="210" stroke="#ffa" stroke-width="1.8"/>
+          <!-- Relay IN from D7 -->
+          <line x1="450" y1="225" x2="490" y2="225" stroke="#f87" stroke-width="1.8"/>
+          <line x1="450" y1="225" x2="450" y2="138" stroke="#f87" stroke-width="1.8"/>
+          <line x1="450" y1="138" x2="490" y2="138" stroke="#f87" stroke-width="1.8"/>
+          <!-- D7 to relay -->
+          <line x1="270" y1="225" x2="240" y2="225" stroke="#f87" stroke-width="1.5"/>
+          <line x1="240" y1="225" x2="240" y2="278" stroke="#f87" stroke-width="1.5"/>
+          <line x1="240" y1="278" x2="449" y2="278" stroke="#f87" stroke-width="1.5"/>
+          <line x1="449" y1="278" x2="449" y2="250" stroke="#f87" stroke-width="1.5"/>
+          <!-- D6 to transistor base -->
+          <line x1="270" y1="240" x2="235" y2="240" stroke="#7ef" stroke-width="1.8"/>
+          <line x1="235" y1="240" x2="235" y2="325" stroke="#7ef" stroke-width="1.8"/>
+          <line x1="235" y1="325" x2="440" y2="325" stroke="#7ef" stroke-width="1.8"/>
+        </svg>
+        <p class="diagram-caption">Fig. 2.1 — Schéma électrique Mini Serre Bioclimatique (Arduino + capteurs + relais + pompe + ventilateur)</p>
+      </div>
+
+      <div class="question-block" onclick="toggleAnswer(this)">
+        <div class="q-label">❓ Question 1</div><div class="q-text">Pourquoi faut-il un relais pour commander la pompe depuis l'Arduino ?</div><div class="toggle-icon">+</div>
+      </div>
+      <div class="answer-block"><div class="a-label">✅ Réponse attendue</div>
+        <p>L'Arduino fournit max <strong>40 mA</strong> par broche. La pompe consomme <strong>200–400 mA</strong>. Le module relais isole électriquement les deux circuits et supporte les forts courants. Il agit comme un interrupteur commandé par un signal logique TTL 5V. La <strong>diode de roue libre</strong> protège contre les surtensions du moteur.</p>
+      </div>
+      <div class="question-block" onclick="toggleAnswer(this)">
+        <div class="q-label">❓ Question 2</div><div class="q-text">Comment fonctionne le capteur d'humidité du sol et quel signal renvoie-t-il ?</div><div class="toggle-icon">+</div>
+      </div>
+      <div class="answer-block"><div class="a-label">✅ Réponse attendue</div>
+        <p>Le capteur mesure la <strong>résistivité du sol</strong> entre ses électrodes : sol humide = bonne conductivité = tension basse. Il produit un signal <strong>analogique (0–5V)</strong> lu sur A0 (valeur 0–1023). Plus la valeur est basse, plus le sol est humide. On compare cette valeur à un seuil programmé (ex : 400) pour déclencher l'arrosage.</p>
+      </div>
+      <div class="student-area"><label>📝 Votre analyse du schéma électrique</label>
+        <textarea placeholder="Expliquez le fonctionnement du schéma électrique de la serre..."></textarea>
+      </div>
+    </div>
+
+    <!-- 2.2 Algorigramme -->
+    <div class="subsection">
+      <div class="subsection-title"><span class="subsection-icon icon-algo">🔄</span>2 — Algorigramme</div>
+      <div class="diagram-wrap">
+        <svg viewBox="0 0 500 620" xmlns="http://www.w3.org/2000/svg" font-family="Arial,sans-serif" font-size="11">
+          <rect width="500" height="620" fill="#fafafa"/>
+          <defs><marker id="arr5" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#457b9d"/></marker></defs>
+
+          <ellipse cx="250" cy="35" rx="80" ry="22" fill="#1a3a1a" stroke="#4caf50" stroke-width="2"/>
+          <text x="250" y="40" text-anchor="middle" fill="white" font-weight="bold">DÉBUT</text>
+          <line x1="250" y1="57" x2="250" y2="80" stroke="#457b9d" stroke-width="1.5" marker-end="url(#arr5)"/>
+
+          <!-- INIT -->
+          <rect x="150" y="80" width="200" height="45" rx="5" fill="#4caf50" stroke="#2e7d32" stroke-width="1.5"/>
+          <text x="250" y="99" text-anchor="middle" fill="white" font-weight="bold">INITIALISATION</text>
+          <text x="250" y="114" text-anchor="middle" fill="#e8f5e9" font-size="9">Capteurs, relais, ventilateur</text>
+          <line x1="250" y1="125" x2="250" y2="148" stroke="#457b9d" stroke-width="1.5" marker-end="url(#arr5)"/>
+
+          <!-- READ -->
+          <rect x="140" y="148" width="220" height="45" rx="5" fill="#2a9d8f" stroke="#1e7a6e" stroke-width="1.5"/>
+          <text x="250" y="166" text-anchor="middle" fill="white" font-weight="bold">LIRE CAPTEURS</text>
+          <text x="250" y="181" text-anchor="middle" fill="#cef" font-size="9">humSol=A0 | temp=DHT22 | humAir=DHT22</text>
+          <line x1="250" y1="193" x2="250" y2="218" stroke="#457b9d" stroke-width="1.5" marker-end="url(#arr5)"/>
+
+          <!-- TEST Humidity soil -->
+          <polygon points="250,218 370,248 250,278 130,248" fill="#e9c46a" stroke="#c9a420" stroke-width="1.5"/>
+          <text x="250" y="244" text-anchor="middle" fill="#333" font-weight="bold">humSol &lt; 400 ?</text>
+          <text x="250" y="258" text-anchor="middle" fill="#555" font-size="9">(sol trop sec)</text>
+          <!-- OUI pompe -->
+          <line x1="250" y1="278" x2="250" y2="298" stroke="#2a9d8f" stroke-width="1.5" marker-end="url(#arr5)"/>
+          <text x="260" y="292" fill="#2a9d8f" font-size="10">OUI</text>
+          <rect x="165" y="298" width="170" height="35" rx="5" fill="#2a9d8f" stroke="#1e7a6e" stroke-width="1.5"/>
+          <text x="250" y="314" text-anchor="middle" fill="white" font-weight="bold">ACTIVER POMPE</text>
+          <text x="250" y="328" text-anchor="middle" fill="#cef" font-size="8">relais=HIGH → 5 secondes</text>
+          <!-- NON -->
+          <line x1="370" y1="248" x2="420" y2="248" stroke="#e63946" stroke-width="1.5"/>
+          <line x1="420" y1="248" x2="420" y2="380" stroke="#e63946" stroke-width="1.5"/>
+          <text x="385" y="242" fill="#e63946" font-size="10">NON</text>
+          <!-- rejoin -->
+          <line x1="250" y1="333" x2="250" y2="353" stroke="#457b9d" stroke-width="1.5" marker-end="url(#arr5)"/>
+
+          <!-- TEST temperature -->
+          <polygon points="250,353 370,383 250,413 130,383" fill="#e9c46a" stroke="#c9a420" stroke-width="1.5"/>
+          <text x="250" y="379" text-anchor="middle" fill="#333" font-weight="bold">temp &gt; 28°C ?</text>
+          <text x="250" y="393" text-anchor="middle" fill="#555" font-size="9">(surchauffe)</text>
+          <line x1="250" y1="413" x2="250" y2="433" stroke="#2a9d8f" stroke-width="1.5" marker-end="url(#arr5)"/>
+          <text x="260" y="427" fill="#2a9d8f" font-size="10">OUI</text>
+          <rect x="165" y="433" width="170" height="35" rx="5" fill="#ff8f00" stroke="#e65100" stroke-width="1.5"/>
+          <text x="250" y="449" text-anchor="middle" fill="white" font-weight="bold">ACTIVER VENTIL.</text>
+          <text x="250" y="463" text-anchor="middle" fill="#fff9c4" font-size="8">transistor=HIGH</text>
+          <!-- NON temp -->
+          <line x1="370" y1="383" x2="420" y2="383" stroke="#e63946" stroke-width="1.5"/>
+          <line x1="420" y1="383" x2="420" y2="490" stroke="#e63946" stroke-width="1.5"/>
+          <text x="385" y="377" fill="#e63946" font-size="10">NON</text>
+          <line x1="250" y1="468" x2="250" y2="490" stroke="#457b9d" stroke-width="1.5" marker-end="url(#arr5)"/>
+          <!-- reconnect NON branches -->
+          <line x1="420" y1="490" x2="250" y2="490" stroke="#e63946" stroke-width="1.5"/>
+
+          <!-- DELAY -->
+          <rect x="165" y="490" width="170" height="40" rx="5" fill="#555" stroke="#333" stroke-width="1.5"/>
+          <text x="250" y="506" text-anchor="middle" fill="white" font-weight="bold">ATTENTE</text>
+          <text x="250" y="522" text-anchor="middle" fill="#ccc" font-size="9">delay(5000 ms)</text>
+          <!-- loop -->
+          <line x1="250" y1="530" x2="250" y2="548" stroke="#457b9d" stroke-width="1.5"/>
+          <line x1="250" y1="548" x2="100" y2="548" stroke="#457b9d" stroke-width="1.5"/>
+          <line x1="100" y1="548" x2="100" y2="162" stroke="#457b9d" stroke-width="1.5"/>
+          <line x1="100" y1="162" x2="140" y2="162" stroke="#457b9d" stroke-width="1.5" marker-end="url(#arr5)"/>
+          <text x="80" y="365" fill="#457b9d" font-size="9" transform="rotate(-90 80 365)">Boucle</text>
+        </svg>
+        <p class="diagram-caption">Fig. 2.2 — Algorigramme Mini Serre Bioclimatique</p>
+      </div>
+
+      <div class="question-block" onclick="toggleAnswer(this)">
+        <div class="q-label">❓ Question 1</div><div class="q-text">Quelles conditions déclenchent l'arrosage automatique dans la serre ?</div><div class="toggle-icon">+</div>
+      </div>
+      <div class="answer-block"><div class="a-label">✅ Réponse attendue</div>
+        <p>L'arrosage se déclenche quand la valeur analogique du capteur de sol est <strong>inférieure à 400</strong> (sol sec). La pompe reste active <strong>5 secondes</strong>, puis une temporisation laisse l'eau s'absorber avant la prochaine vérification. On peut aussi conditionner l'arrosage à une température minimale pour éviter de mouiller par temps froid.</p>
+      </div>
+      <div class="question-block" onclick="toggleAnswer(this)">
+        <div class="q-label">❓ Question 2</div><div class="q-text">Pourquoi utiliser millis() plutôt que delay() dans un programme plus avancé ?</div><div class="toggle-icon">+</div>
+      </div>
+      <div class="answer-block"><div class="a-label">✅ Réponse attendue</div>
+        <p><code>delay()</code> <strong>bloque</strong> toute l'exécution pendant le délai. Avec <code>millis()</code>, on compare l'heure courante à un timestamp : le programme continue à tourner entre deux mesures, permettant de gérer <strong>plusieurs temporisations indépendantes</strong> (pompe, ventilateur, affichage) sans blocage.</p>
+      </div>
+      <div class="student-area"><label>📝 Votre description de l'algorithme de la serre</label>
+        <textarea placeholder="Décrivez l'algorithme de gestion de la serre..."></textarea>
+      </div>
+    </div>
+
+    <!-- 2.3 Modélisation 3D -->
+    <div class="subsection">
+      <div class="subsection-title"><span class="subsection-icon icon-3d">📦</span>3 — Modélisation 3D</div>
+      <div class="diagram-wrap">
+        <svg viewBox="0 0 650 340" xmlns="http://www.w3.org/2000/svg" font-family="Arial,sans-serif" font-size="11">
+          <rect width="650" height="340" fill="#f0f8f0"/>
+
+          <!-- Greenhouse structure - isometric view -->
+          <!-- Base -->
+          <polygon points="150,240 390,240 440,200 200,200" fill="#8d6e63" stroke="#5d4037" stroke-width="1.5"/>
+          <!-- Left wall -->
+          <polygon points="150,240 200,200 200,100 150,140" fill="#b0bec5" stroke="#90a4ae" stroke-width="1" opacity="0.7"/>
+          <!-- Front wall -->
+          <polygon points="150,240 390,240 390,140 150,140" fill="#e1f5fe" stroke="#90a4ae" stroke-width="1" opacity="0.6"/>
+          <!-- Right wall -->
+          <polygon points="390,240 440,200 440,100 390,140" fill="#bbdefb" stroke="#90a4ae" stroke-width="1" opacity="0.7"/>
+          <!-- Roof left slope -->
+          <polygon points="150,140 390,140 320,80 80,80" fill="#a5d6a7" stroke="#66bb6a" stroke-width="1.5" opacity="0.8"/>
+          <!-- Roof right slope -->
+          <polygon points="390,140 440,100 370,40 320,80" fill="#81c784" stroke="#66bb6a" stroke-width="1.5" opacity="0.8"/>
+          <!-- Ridge beam -->
+          <line x1="80" y1="80" x2="320" y2="80" stroke="#388e3c" stroke-width="2.5"/>
+          <line x1="320" y1="80" x2="370" y2="40" stroke="#388e3c" stroke-width="2.5"/>
+
+          <!-- Frame lines on front wall -->
+          <line x1="230" y1="140" x2="230" y2="240" stroke="#90a4ae" stroke-width="1" stroke-dasharray="3,2"/>
+          <line x1="310" y1="140" x2="310" y2="240" stroke="#90a4ae" stroke-width="1" stroke-dasharray="3,2"/>
+          <line x1="150" y1="190" x2="390" y2="190" stroke="#90a4ae" stroke-width="1" stroke-dasharray="3,2"/>
+
+          <!-- Door front -->
+          <rect x="250" y="185" width="50" height="55" rx="3" fill="#5d4037" stroke="#3e2723" stroke-width="1"/>
+          <text x="275" y="216" text-anchor="middle" fill="#ffd" font-size="8">Porte</text>
+
+          <!-- Ventilator on right wall -->
+          <circle cx="415" cy="150" r="14" fill="#333" stroke="#ffeb3b" stroke-width="1.5"/>
+          <text x="415" y="154" text-anchor="middle" fill="#ff8" font-size="7" font-weight="bold">FAN</text>
+          <text x="415" y="138" text-anchor="middle" fill="#ffeb3b" font-size="8">Ventilateur</text>
+
+          <!-- Water pipe / pump -->
+          <rect x="158" y="210" width="30" height="16" rx="3" fill="#1565c0" stroke="#0d47a1" stroke-width="1"/>
+          <text x="173" y="221" text-anchor="middle" fill="white" font-size="7">Pompe</text>
+          <line x1="188" y1="218" x2="240" y2="218" stroke="#2196f3" stroke-width="2"/>
+          <text x="215" y="215" text-anchor="middle" fill="#2196f3" font-size="7">tuyau</text>
+
+          <!-- Soil sensor inside -->
+          <line x1="285" y1="230" x2="285" y2="250" stroke="#8bc34a" stroke-width="2"/>
+          <line x1="292" y1="230" x2="292" y2="250" stroke="#8bc34a" stroke-width="2"/>
+          <text x="289" y="260" text-anchor="middle" fill="#558b2f" font-size="8">Sonde sol</text>
+
+          <!-- Arduino box on shelf -->
+          <rect x="340" y="210" width="40" height="25" rx="3" fill="#1a3a1a" stroke="#4caf50" stroke-width="1"/>
+          <text x="360" y="225" text-anchor="middle" fill="#7fff7f" font-size="7">Arduino</text>
+
+          <!-- Labels with arrows -->
+          <line x1="80" y1="80" x2="60" y2="60" stroke="#388e3c" stroke-width="1" stroke-dasharray="2,1"/>
+          <text x="55" y="56" fill="#388e3c" font-size="9" text-anchor="end">Toit polycarbonate</text>
+
+          <line x1="270" y1="190" x2="270" y2="260" stroke="#607d8b" stroke-width="1" stroke-dasharray="2,1"/>
+
+          <!-- Dimensions -->
+          <line x1="150" y1="258" x2="390" y2="258" stroke="#e63946" stroke-width="1"/>
+          <line x1="150" y1="253" x2="150" y2="263" stroke="#e63946" stroke-width="1"/>
+          <line x1="390" y1="253" x2="390" y2="263" stroke="#e63946" stroke-width="1"/>
+          <text x="270" y="272" text-anchor="middle" fill="#e63946" font-size="9" font-weight="bold">400 mm</text>
+          <line x1="130" y1="140" x2="130" y2="240" stroke="#457b9d" stroke-width="1"/>
+          <line x1="125" y1="140" x2="135" y2="140" stroke="#457b9d" stroke-width="1"/>
+          <line x1="125" y1="240" x2="135" y2="240" stroke="#457b9d" stroke-width="1"/>
+          <text x="115" y="195" text-anchor="middle" fill="#457b9d" font-size="9" font-weight="bold" transform="rotate(-90 115 195)">200 mm</text>
+
+          <!-- Spec box -->
+          <rect x="480" y="90" width="150" height="160" rx="8" fill="white" stroke="#ddd" stroke-width="1"/>
+          <text x="555" y="110" text-anchor="middle" fill="#333" font-size="10" font-weight="bold">Matériaux</text>
+          <text x="490" y="128" fill="#555" font-size="9">Structure : alu profilé</text>
+          <text x="490" y="142" fill="#555" font-size="9">Parois : polycarbonate</text>
+          <text x="490" y="156" fill="#555" font-size="9">     transparent 4mm</text>
+          <text x="490" y="170" fill="#555" font-size="9">Pièces : PETG imprimé</text>
+          <text x="490" y="184" fill="#555" font-size="9">Bac : PVC résistant eau</text>
+          <text x="490" y="198" fill="#555" font-size="9">Volume : 32 L</text>
+          <text x="490" y="212" fill="#555" font-size="9">IP : IPX4 (éclaboussures)</text>
+          <text x="490" y="226" fill="#555" font-size="9">Fixation : rails DIN</text>
+
+          <text x="325" y="300" text-anchor="middle" fill="#333" font-size="12" font-weight="bold">Vue isométrique — Mini Serre Bioclimatique</text>
+          <text x="325" y="318" text-anchor="middle" fill="#607d8b" font-size="9">Modélisée sous Fusion 360 — Structure aluminium + polycarbonate</text>
+        </svg>
+        <p class="diagram-caption">Fig. 2.3 — Modélisation 3D de la mini serre bioclimatique (vue isométrique)</p>
+      </div>
+
+      <div class="question-block" onclick="toggleAnswer(this)">
+        <div class="q-label">❓ Question 1</div><div class="q-text">Quels matériaux sont adaptés à la construction d'une mini serre et pourquoi ?</div><div class="toggle-icon">+</div>
+      </div>
+      <div class="answer-block"><div class="a-label">✅ Réponse attendue</div>
+        <ul>
+          <li><strong>Polycarbonate</strong> : transparent, résistant aux chocs, bon isolant thermique pour les parois</li>
+          <li><strong>Aluminium profilé</strong> : léger, rigide, anti-corrosion pour la structure</li>
+          <li><strong>PETG (impression 3D)</strong> : résistant à l'humidité et à la chaleur (meilleur que PLA pour serre)</li>
+          <li><strong>PVC</strong> : pour le bac d'eau, imperméable et résistant</li>
+        </ul>
+      </div>
+      <div class="question-block" onclick="toggleAnswer(this)">
+        <div class="q-label">❓ Question 2</div><div class="q-text">Qu'est-ce qu'une contrainte fonctionnelle en CAO ? Donnez un exemple pour la serre.</div><div class="toggle-icon">+</div>
+      </div>
+      <div class="answer-block"><div class="a-label">✅ Réponse attendue</div>
+        <p>Une <strong>contrainte fonctionnelle</strong> impose une relation géométrique entre deux éléments. Exemples : coïncidence (fond de pompe coplanaire avec fond de bac), distance fixe (ventilateur à 50 mm du panneau supérieur), symétrie (deux panneaux latéraux identiques).</p>
+      </div>
+      <div class="student-area"><label>📝 Votre description de la conception mécanique</label>
+        <textarea placeholder="Décrivez la structure 3D, matériaux et contraintes de conception..."></textarea>
+      </div>
+    </div>
+
+    <!-- 2.4 SysML -->
+    <div class="subsection">
+      <div class="subsection-title"><span class="subsection-icon icon-sysml">🔗</span>4 — Diagramme SysML (BDD)</div>
+      <div class="diagram-wrap">
+        <svg viewBox="0 0 680 320" xmlns="http://www.w3.org/2000/svg" font-family="Arial,sans-serif" font-size="11">
+          <rect width="680" height="320" fill="#fafafa"/>
+          <defs><marker id="arr6" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#457b9d"/></marker></defs>
+
+          <!-- Top system block -->
+          <rect x="220" y="15" width="240" height="55" rx="4" fill="#1a3a1a" stroke="#4caf50" stroke-width="2"/>
+          <rect x="220" y="15" width="240" height="18" rx="4" fill="#4caf50"/>
+          <text x="340" y="28" text-anchor="middle" fill="white" font-size="9">«block»</text>
+          <text x="340" y="51" text-anchor="middle" fill="white" font-weight="bold" font-size="13">Mini Serre Bioclimatique</text>
+          <text x="340" y="64" text-anchor="middle" fill="#c8e6c9" font-size="8">Système de culture contrôlée</text>
+
+          <line x1="340" y1="70" x2="340" y2="90" stroke="#4caf50" stroke-width="1.5"/>
+          <line x1="60" y1="90" x2="620" y2="90" stroke="#4caf50" stroke-width="1.5"/>
+
+          <!-- Block Capteurs -->
+          <line x1="60" y1="90" x2="60" y2="110" stroke="#4caf50" stroke-width="1.5"/>
+          <polygon points="60,90 66,98 60,106 54,98" fill="#4caf50"/>
+          <rect x="10" y="110" width="100" height="75" rx="4" fill="#2a9d8f" stroke="#1e7a6e" stroke-width="1.5"/>
+          <rect x="10" y="110" width="100" height="16" rx="4" fill="#1e7a6e"/>
+          <text x="60" y="122" text-anchor="middle" fill="white" font-size="8">«block»</text>
+          <text x="60" y="138" text-anchor="middle" fill="white" font-weight="bold">Capteurs</text>
+          <text x="60" y="153" text-anchor="middle" fill="#cef" font-size="8">DHT22</text>
+          <text x="60" y="165" text-anchor="middle" fill="#cef" font-size="8">Capteur sol</text>
+          <text x="60" y="177" text-anchor="middle" fill="#cef" font-size="8">Analogique/Numérique</text>
+
+          <!-- Block Traitement -->
+          <line x1="200" y1="90" x2="200" y2="110" stroke="#4caf50" stroke-width="1.5"/>
+          <polygon points="200,90 206,98 200,106 194,98" fill="#4caf50"/>
+          <rect x="150" y="110" width="100" height="75" rx="4" fill="#457b9d" stroke="#2c5f8a" stroke-width="1.5"/>
+          <rect x="150" y="110" width="100" height="16" rx="4" fill="#2c5f8a"/>
+          <text x="200" y="122" text-anchor="middle" fill="white" font-size="8">«block»</text>
+          <text x="200" y="138" text-anchor="middle" fill="white" font-weight="bold">Traitement</text>
+          <text x="200" y="153" text-anchor="middle" fill="#d0e8ff" font-size="8">Arduino Uno</text>
+          <text x="200" y="165" text-anchor="middle" fill="#d0e8ff" font-size="8">Programme C++</text>
+          <text x="200" y="177" text-anchor="middle" fill="#d0e8ff" font-size="8">Contrôle logique</text>
+
+          <!-- Block Pompe -->
+          <line x1="340" y1="90" x2="340" y2="110" stroke="#4caf50" stroke-width="1.5"/>
+          <polygon points="340,90 346,98 340,106 334,98" fill="#4caf50"/>
+          <rect x="290" y="110" width="100" height="75" rx="4" fill="#1565c0" stroke="#0d47a1" stroke-width="1.5"/>
+          <rect x="290" y="110" width="100" height="16" rx="4" fill="#0d47a1"/>
+          <text x="340" y="122" text-anchor="middle" fill="white" font-size="8">«block»</text>
+          <text x="340" y="138" text-anchor="middle" fill="white" font-weight="bold">Arrosage</text>
+          <text x="340" y="153" text-anchor="middle" fill="#bbdefb" font-size="8">Pompe 5V</text>
+          <text x="340" y="165" text-anchor="middle" fill="#bbdefb" font-size="8">Relais 5V</text>
+          <text x="340" y="177" text-anchor="middle" fill="#bbdefb" font-size="8">Tuyaux PVC</text>
+
+          <!-- Block Ventilation -->
+          <line x1="480" y1="90" x2="480" y2="110" stroke="#4caf50" stroke-width="1.5"/>
+          <polygon points="480,90 486,98 480,106 474,98" fill="#4caf50"/>
+          <rect x="430" y="110" width="100" height="75" rx="4" fill="#ff8f00" stroke="#e65100" stroke-width="1.5"/>
+          <rect x="430" y="110" width="100" height="16" rx="4" fill="#e65100"/>
+          <text x="480" y="122" text-anchor="middle" fill="white" font-size="8">«block»</text>
+          <text x="480" y="138" text-anchor="middle" fill="white" font-weight="bold">Ventilation</text>
+          <text x="480" y="153" text-anchor="middle" fill="#fff9c4" font-size="8">Ventilateur 5V</text>
+          <text x="480" y="165" text-anchor="middle" fill="#fff9c4" font-size="8">Transistor NPN</text>
+          <text x="480" y="177" text-anchor="middle" fill="#fff9c4" font-size="8">Commande PWM</text>
+
+          <!-- Block Alimentation -->
+          <line x1="620" y1="90" x2="620" y2="110" stroke="#4caf50" stroke-width="1.5"/>
+          <polygon points="620,90 626,98 620,106 614,98" fill="#4caf50"/>
+          <rect x="570" y="110" width="100" height="75" rx="4" fill="#555" stroke="#333" stroke-width="1.5"/>
+          <rect x="570" y="110" width="100" height="16" rx="4" fill="#333"/>
+          <text x="620" y="122" text-anchor="middle" fill="white" font-size="8">«block»</text>
+          <text x="620" y="138" text-anchor="middle" fill="white" font-weight="bold">Alimentation</text>
+          <text x="620" y="153" text-anchor="middle" fill="#ccc" font-size="8">USB 5V / 2A</text>
+          <text x="620" y="165" text-anchor="middle" fill="#ccc" font-size="8">ou Batterie LiPo</text>
+          <text x="620" y="177" text-anchor="middle" fill="#ccc" font-size="8">Régulateur 3.3V</text>
+
+          <!-- Flux section -->
+          <rect x="10" y="220" width="660" height="90" rx="8" fill="#f0fff0" stroke="#4caf50" stroke-width="1" stroke-dasharray="5,3"/>
+          <text x="20" y="238" fill="#2e7d32" font-size="10" font-weight="bold">Flux d'information (IBD simplifié)</text>
+          <rect x="20" y="248" width="80" height="22" rx="3" fill="#2a9d8f" opacity="0.8"/>
+          <text x="60" y="262" text-anchor="middle" fill="white" font-size="8">Capteurs</text>
+          <line x1="100" y1="259" x2="135" y2="259" stroke="#333" stroke-width="1.5" marker-end="url(#arr6)"/>
+          <text x="117" y="254" fill="#333" font-size="8">A0, D4</text>
+          <rect x="135" y="248" width="80" height="22" rx="3" fill="#457b9d" opacity="0.8"/>
+          <text x="175" y="262" text-anchor="middle" fill="white" font-size="8">Traitement</text>
+          <line x1="215" y1="259" x2="250" y2="259" stroke="#333" stroke-width="1.5" marker-end="url(#arr6)"/>
+          <text x="232" y="254" fill="#333" font-size="8">D7</text>
+          <rect x="250" y="248" width="80" height="22" rx="3" fill="#1565c0" opacity="0.8"/>
+          <text x="290" y="262" text-anchor="middle" fill="white" font-size="8">Arrosage</text>
+          <line x1="175" y1="270" x2="175" y2="290" stroke="#333" stroke-width="1.5"/>
+          <line x1="175" y1="290" x2="385" y2="290" stroke="#333" stroke-width="1.5" marker-end="url(#arr6)"/>
+          <text x="280" y="285" text-anchor="middle" fill="#333" font-size="8">D6 → Ventilation</text>
+          <rect x="385" y="278" width="80" height="22" rx="3" fill="#ff8f00" opacity="0.8"/>
+          <text x="425" y="292" text-anchor="middle" fill="white" font-size="8">Ventilation</text>
+          <line x1="500" y1="255" x2="650" y2="255" stroke="#f87" stroke-width="2" stroke-dasharray="4,2" marker-end="url(#arr6)"/>
+          <text x="575" y="250" text-anchor="middle" fill="#e63946" font-size="8">Énergie 5V → tous</text>
+        </svg>
+        <p class="diagram-caption">Fig. 2.4 — Diagramme SysML BDD + IBD de la Mini Serre</p>
+      </div>
+
+      <div class="question-block" onclick="toggleAnswer(this)">
+        <div class="q-label">❓ Question 1</div><div class="q-text">Listez les blocs du système serre et décrivez les flux d'information entre eux.</div><div class="toggle-icon">+</div>
+      </div>
+      <div class="answer-block"><div class="a-label">✅ Réponse attendue</div>
+        <ul>
+          <li>Capteurs → signal A0 (analogique sol), D4 (numérique DHT22) → Traitement (Arduino)</li>
+          <li>Arduino → D7 (TTL) → Relais → Pompe (arrosage)</li>
+          <li>Arduino → D6 (TTL) → Transistor → Ventilateur</li>
+          <li>Alimentation 5V → Tous les blocs (flux énergie)</li>
+        </ul>
+      </div>
+      <div class="student-area"><label>📝 Votre description des interactions entre les blocs</label>
+        <textarea placeholder="Décrivez les interactions entre les blocs du système de la serre..."></textarea>
+      </div>
+    </div>
+  </div>
+</div><!-- end project 2 -->
+
+
+<!-- ======================================================= -->
+<!-- PROJET 3 : MAIN ROBOTIQUE                               -->
+<!-- ======================================================= -->
+<div class="project-card" id="p3">
+  <div class="project-header color3">
+    <div class="project-num">03</div>
+    <div class="project-title-block">
+      <h2>Main Robotique</h2>
+      <p>Reproduction des mouvements humains via 5 servomoteurs et capteurs de flexion</p>
+    </div>
+  </div>
+  <div class="project-body">
+
+    <!-- 3.1 Schéma électrique -->
+    <div class="subsection">
+      <div class="subsection-title"><span class="subsection-icon icon-elec">⚡</span>1 — Schéma électrique</div>
+      <p class="context">Arduino Nano + 5 servomoteurs SG90 + 5 capteurs de flexion (pont diviseur de tension).</p>
+      <div class="diagram-wrap">
+        <svg viewBox="0 0 750 400" xmlns="http://www.w3.org/2000/svg" font-family="monospace" font-size="10">
+          <rect width="750" height="400" fill="#fafafa"/>
+          <defs>
+            <pattern id="grid3" width="20" height="20" patternUnits="userSpaceOnUse">
+              <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#e8e8e8" stroke-width="0.5"/>
+            </pattern>
+            <marker id="arr7" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+              <path d="M0,0 L0,6 L8,3 z" fill="#2a9d8f"/>
+            </marker>
+          </defs>
+          <rect width="750" height="400" fill="url(#grid3)"/>
+
+          <!-- Arduino Nano -->
+          <rect x="290" y="130" width="170" height="160" rx="8" fill="#1a1a2e" stroke="#2a9d8f" stroke-width="2"/>
+          <text x="375" y="153" text-anchor="middle" fill="white" font-size="12" font-weight="bold">Arduino Nano</text>
+          <!-- Analog pins left -->
+          <text x="296" y="185" fill="#ffa" font-size="8">A0 (Pouce)</text>
+          <text x="296" y="200" fill="#ffa" font-size="8">A1 (Index)</text>
+          <text x="296" y="215" fill="#ffa" font-size="8">A2 (Majeur)</text>
+          <text x="296" y="230" fill="#ffa" font-size="8">A3 (Annulaire)</text>
+          <text x="296" y="245" fill="#ffa" font-size="8">A4 (Auriculaire)</text>
+          <!-- Digital PWM pins right -->
+          <text x="468" y="185" fill="#7ef" font-size="8">D3~ Srv1</text>
+          <text x="468" y="200" fill="#7ef" font-size="8">D5~ Srv2</text>
+          <text x="468" y="215" fill="#7ef" font-size="8">D6~ Srv3</text>
+          <text x="468" y="230" fill="#7ef" font-size="8">D9~ Srv4</text>
+          <text x="468" y="245" fill="#7ef" font-size="8">D10~ Srv5</text>
+          <!-- Power pins -->
+          <text x="296" y="270" fill="#f87" font-size="8">5V</text>
+          <text x="296" y="283" fill="#aaa" font-size="8">GND</text>
+          <!-- Pin circles left -->
+          <circle cx="290" cy="182" r="3" fill="#ffa"/>
+          <circle cx="290" cy="197" r="3" fill="#ffa"/>
+          <circle cx="290" cy="212" r="3" fill="#ffa"/>
+          <circle cx="290" cy="227" r="3" fill="#ffa"/>
+          <circle cx="290" cy="242" r="3" fill="#ffa"/>
+          <circle cx="290" cy="267" r="3" fill="#f87"/>
+          <circle cx="290" cy="280" r="3" fill="#555"/>
+          <!-- Pin circles right -->
+          <circle cx="460" cy="182" r="3" fill="#7ef"/>
+          <circle cx="460" cy="197" r="3" fill="#7ef"/>
+          <circle cx="460" cy="212" r="3" fill="#7ef"/>
+          <circle cx="460" cy="227" r="3" fill="#7ef"/>
+          <circle cx="460" cy="242" r="3" fill="#7ef"/>
+
+          <!-- FLEX SENSORS (left side) -->
+          <!-- Each flex sensor in voltage divider -->
+          <!-- Flex sensor 1 (Pouce) -->
+          <rect x="60" y="80" width="90" height="50" rx="4" fill="#2a2a1a" stroke="#ffa" stroke-width="1.5"/>
+          <text x="105" y="99" text-anchor="middle" fill="white" font-size="9" font-weight="bold">Flex Pouce</text>
+          <text x="105" y="114" text-anchor="middle" fill="#ffa" font-size="7">~10–30kΩ</text>
+          <text x="105" y="125" text-anchor="middle" fill="#ffa" font-size="7">Résist. variable</text>
+
+          <!-- Voltage divider resistor for flex 1 -->
+          <rect x="175" y="92" width="30" height="14" rx="3" fill="#c8860a" stroke="#ffa" stroke-width="1"/>
+          <text x="190" y="101" text-anchor="middle" fill="white" font-size="7">47kΩ</text>
+          <!-- Lines for divider -->
+          <line x1="150" y1="99" x2="175" y2="99" stroke="#ffa" stroke-width="1.5"/>
+          <line x1="205" y1="99" x2="250" y2="99" stroke="#ffa" stroke-width="1.5"/>
+          <line x1="250" y1="99" x2="250" y2="182" stroke="#ffa" stroke-width="1.5"/>
+          <line x1="250" y1="182" x2="290" y2="182" stroke="#ffa" stroke-width="1.5"/>
+          <!-- VCC top -->
+          <line x1="105" y1="80" x2="105" y2="65" stroke="#f87" stroke-width="1.5"/>
+          <!-- GND bottom -->
+          <line x1="190" y1="106" x2="190" y2="120" stroke="#555" stroke-width="1.5"/>
+          <line x1="190" y1="120" x2="220" y2="120" stroke="#555" stroke-width="1.5" stroke-dasharray="2,1"/>
+
+          <!-- Flex sensors 2-5 (simplified) -->
+          <rect x="60" y="155" width="90" height="32" rx="4" fill="#2a2a1a" stroke="#ffa" stroke-width="1"/>
+          <text x="105" y="173" text-anchor="middle" fill="white" font-size="8">Flex Index</text>
+          <line x1="150" y1="170" x2="250" y2="170" stroke="#ffa" stroke-width="1.5"/>
+          <line x1="250" y1="170" x2="250" y2="197" stroke="#ffa" stroke-width="1.5"/>
+          <line x1="250" y1="197" x2="290" y2="197" stroke="#ffa" stroke-width="1.5"/>
+
+          <rect x="60" y="205" width="90" height="32" rx="4" fill="#2a2a1a" stroke="#ffa" stroke-width="1"/>
+          <text x="105" y="223" text-anchor="middle" fill="white" font-size="8">Flex Majeur</text>
+          <line x1="150" y1="220" x2="290" y2="220" stroke="#ffa" stroke-width="1.5"/>
+          <line x1="250" y1="212" x2="250" y2="220" stroke="#ffa" stroke-width="0.5" stroke-dasharray="2,1"/>
+
+          <rect x="60" y="255" width="90" height="32" rx="4" fill="#2a2a1a" stroke="#ffa" stroke-width="1"/>
+          <text x="105" y="273" text-anchor="middle" fill="white" font-size="8">Flex Annulaire</text>
+          <line x1="150" y1="270" x2="255" y2="270" stroke="#ffa" stroke-width="1.5"/>
+          <line x1="255" y1="270" x2="255" y2="227" stroke="#ffa" stroke-width="1.5"/>
+          <line x1="255" y1="227" x2="290" y2="227" stroke="#ffa" stroke-width="1.5"/>
+
+          <rect x="60" y="305" width="90" height="32" rx="4" fill="#2a2a1a" stroke="#ffa" stroke-width="1"/>
+          <text x="105" y="323" text-anchor="middle" fill="white" font-size="8">Flex Auriculaire</text>
+          <line x1="150" y1="320" x2="258" y2="320" stroke="#ffa" stroke-width="1.5"/>
+          <line x1="258" y1="320" x2="258" y2="242" stroke="#ffa" stroke-width="1.5"/>
+          <line x1="258" y1="242" x2="290" y2="242" stroke="#ffa" stroke-width="1.5"/>
+
+          <!-- 47kΩ labels for others -->
+          <text x="185" y="164" fill="#ffa" font-size="7">47kΩ</text>
+          <text x="185" y="214" fill="#ffa" font-size="7">47kΩ</text>
+          <text x="185" y="264" fill="#ffa" font-size="7">47kΩ</text>
+          <text x="185" y="314" fill="#ffa" font-size="7">47kΩ</text>
+
+          <!-- SERVO MOTORS (right side) -->
+          <!-- Servo 1 -->
+          <rect x="530" y="70" width="100" height="45" rx="4" fill="#1a3a2a" stroke="#2a9d8f" stroke-width="1.5"/>
+          <text x="580" y="89" text-anchor="middle" fill="white" font-size="9" font-weight="bold">Servo SG90</text>
+          <text x="580" y="103" text-anchor="middle" fill="#cef" font-size="7">Pouce — 0–180°</text>
+          <text x="580" y="114" text-anchor="middle" fill="#7ef" font-size="7">PWM — 50Hz</text>
+          <!-- 3 wires: brown-red-orange -->
+          <line x1="530" y1="85" x2="460" y2="182" stroke="#7ef" stroke-width="1.5"/>
+          <text x="500" y="128" fill="#7ef" font-size="7">signal PWM</text>
+
+          <!-- Servos 2-5 (stacked) -->
+          <rect x="530" y="125" width="100" height="35" rx="4" fill="#1a3a2a" stroke="#2a9d8f" stroke-width="1"/>
+          <text x="580" y="140" text-anchor="middle" fill="white" font-size="8">Servo SG90</text>
+          <text x="580" y="153" text-anchor="middle" fill="#cef" font-size="7">Index</text>
+          <line x1="530" y1="140" x2="460" y2="197" stroke="#7ef" stroke-width="1.5"/>
+
+          <rect x="530" y="170" width="100" height="35" rx="4" fill="#1a3a2a" stroke="#2a9d8f" stroke-width="1"/>
+          <text x="580" y="185" text-anchor="middle" fill="white" font-size="8">Servo SG90</text>
+          <text x="580" y="198" text-anchor="middle" fill="#cef" font-size="7">Majeur</text>
+          <line x1="530" y1="185" x2="460" y2="212" stroke="#7ef" stroke-width="1.5"/>
+
+          <rect x="530" y="215" width="100" height="35" rx="4" fill="#1a3a2a" stroke="#2a9d8f" stroke-width="1"/>
+          <text x="580" y="230" text-anchor="middle" fill="white" font-size="8">Servo SG90</text>
+          <text x="580" y="243" text-anchor="middle" fill="#cef" font-size="7">Annulaire</text>
+          <line x1="530" y1="230" x2="460" y2="227" stroke="#7ef" stroke-width="1.5"/>
+
+          <rect x="530" y="260" width="100" height="35" rx="4" fill="#1a3a2a" stroke="#2a9d8f" stroke-width="1"/>
+          <text x="580" y="275" text-anchor="middle" fill="white" font-size="8">Servo SG90</text>
+          <text x="580" y="288" text-anchor="middle" fill="#cef" font-size="7">Auriculaire</text>
+          <line x1="530" y1="275" x2="460" y2="242" stroke="#7ef" stroke-width="1.5"/>
+
+          <!-- External power for servos -->
+          <rect x="560" y="315" width="100" height="30" rx="5" fill="#444" stroke="#888"/>
+          <text x="610" y="333" text-anchor="middle" fill="white" font-size="8">Alim. ext. 6V / 2A</text>
+          <text x="610" y="355" text-anchor="middle" fill="#f87" font-size="8">⚠ NE PAS utiliser Arduino 5V</text>
+          <line x1="610" y1="315" x2="610" y2="295" stroke="#f87" stroke-width="1.5" stroke-dasharray="3,2"/>
+
+          <!-- GND common bus -->
+          <line x1="100" y1="350" x2="640" y2="350" stroke="#555" stroke-width="2" stroke-dasharray="5,3"/>
+          <text x="370" y="365" text-anchor="middle" fill="#888" font-size="8">GND commun Arduino + Alim. externe</text>
+
+          <!-- Legend -->
+          <rect x="15" y="355" width="240" height="40" rx="4" fill="white" stroke="#ddd"/>
+          <line x1="20" y1="368" x2="40" y2="368" stroke="#ffa" stroke-width="2"/><text x="45" y="372" fill="#555" font-size="8">Signal analogique capteur flex</text>
+          <line x1="20" y1="382" x2="40" y2="382" stroke="#7ef" stroke-width="2"/><text x="45" y="386" fill="#555" font-size="8">Signal PWM → servomoteur</text>
+          <line x1="130" y1="382" x2="150" y2="382" stroke="#f87" stroke-width="2"/><text x="155" y="386" fill="#555" font-size="8">Alimentation 5V/6V</text>
+        </svg>
+        <p class="diagram-caption">Fig. 3.1 — Schéma électrique Main Robotique (Arduino Nano + 5 flex sensors + 5 servos SG90)</p>
+      </div>
+
+      <div class="question-block" onclick="toggleAnswer(this)">
+        <div class="q-label">❓ Question 1</div><div class="q-text">Comment fonctionne un servomoteur SG90 et comment l'Arduino le commande-t-il ?</div><div class="toggle-icon">+</div>
+      </div>
+      <div class="answer-block"><div class="a-label">✅ Réponse attendue</div>
+        <p>Le SG90 se positionne à un angle précis (0–180°) grâce à un signal <strong>PWM à 50 Hz</strong> : impulsion de 1 ms = 0°, 1,5 ms = 90°, 2 ms = 180°. L'Arduino utilise la bibliothèque <code>Servo.h</code> et la fonction <code>servo.write(angle)</code>. 3 fils : rouge (+5V), marron (GND), orange (signal PWM).</p>
+      </div>
+      <div class="question-block" onclick="toggleAnswer(this)">
+        <div class="q-label">❓ Question 2</div><div class="q-text">Pourquoi utilise-t-on une alimentation externe pour les 5 servomoteurs ?</div><div class="toggle-icon">+</div>
+      </div>
+      <div class="answer-block"><div class="a-label">✅ Réponse attendue</div>
+        <p>Chaque SG90 consomme 200–400 mA sous charge. Pour 5 servomoteurs : jusqu'à <strong>2 A</strong>. L'Arduino Nano ne peut fournir que 500 mA au total. Une alimentation externe 6V/2A est donc obligatoire, reliée directement aux servos. Seul le <strong>GND est partagé</strong> avec l'Arduino pour la référence commune.</p>
+      </div>
+      <div class="question-block" onclick="toggleAnswer(this)">
+        <div class="q-label">❓ Question 3</div><div class="q-text">Comment fonctionne un capteur de flexion dans un pont diviseur de tension ?</div><div class="toggle-icon">+</div>
+      </div>
+      <div class="answer-block"><div class="a-label">✅ Réponse attendue</div>
+        <p>Le capteur de flexion est une résistance variable : à plat ≈ 10 kΩ, plié à 90° ≈ 30–40 kΩ. Dans un diviseur avec une résistance fixe de 47 kΩ : la tension au point milieu varie avec la flexion. Cette tension (0–5V) est lue sur une entrée analogique (valeur 0–1023), puis convertie en angle avec <code>map()</code>.</p>
+      </div>
+      <div class="student-area"><label>📝 Votre description du câblage</label>
+        <textarea placeholder="Décrivez le câblage des servomoteurs et de l'Arduino..."></textarea>
+      </div>
+    </div>
+
+    <!-- 3.2 Algorigramme -->
+    <div class="subsection">
+      <div class="subsection-title"><span class="subsection-icon icon-algo">🔄</span>2 — Algorigramme</div>
+      <div class="diagram-wrap">
+        <svg viewBox="0 0 500 580" xmlns="http://www.w3.org/2000/svg" font-family="Arial,sans-serif" font-size="11">
+          <rect width="500" height="580" fill="#fafafa"/>
+          <defs><marker id="arr8" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#2a9d8f"/></marker></defs>
+
+          <ellipse cx="250" cy="35" rx="80" ry="22" fill="#1a3a2a" stroke="#2a9d8f" stroke-width="2"/>
+          <text x="250" y="40" text-anchor="middle" fill="white" font-weight="bold">DÉBUT</text>
+          <line x1="250" y1="57" x2="250" y2="80" stroke="#2a9d8f" stroke-width="1.5" marker-end="url(#arr8)"/>
+
+          <!-- INIT -->
+          <rect x="130" y="80" width="240" height="55" rx="5" fill="#2a9d8f" stroke="#1e7a6e" stroke-width="1.5"/>
+          <text x="250" y="100" text-anchor="middle" fill="white" font-weight="bold">INITIALISATION</text>
+          <text x="250" y="115" text-anchor="middle" fill="#cef" font-size="9">Attacher 5 servos aux pins D3,D5,D6,D9,D10</text>
+          <text x="250" y="128" text-anchor="middle" fill="#cef" font-size="9">Position initiale : servo.write(90°)</text>
+          <line x1="250" y1="135" x2="250" y2="158" stroke="#2a9d8f" stroke-width="1.5" marker-end="url(#arr8)"/>
+
+          <!-- READ 5 flex sensors -->
+          <rect x="110" y="158" width="280" height="55" rx="5" fill="#457b9d" stroke="#2c5f8a" stroke-width="1.5"/>
+          <text x="250" y="178" text-anchor="middle" fill="white" font-weight="bold">LIRE 5 CAPTEURS FLEX</text>
+          <text x="250" y="193" text-anchor="middle" fill="#d0e8ff" font-size="8.5">f[0]=analogRead(A0) … f[4]=analogRead(A4)</text>
+          <text x="250" y="207" text-anchor="middle" fill="#d0e8ff" font-size="8.5">Valeurs : 0 à 1023</text>
+          <line x1="250" y1="213" x2="250" y2="236" stroke="#2a9d8f" stroke-width="1.5" marker-end="url(#arr8)"/>
+
+          <!-- CONVERT with map() -->
+          <rect x="110" y="236" width="280" height="55" rx="5" fill="#6d4c41" stroke="#4e342e" stroke-width="1.5"/>
+          <text x="250" y="256" text-anchor="middle" fill="white" font-weight="bold">CONVERSION (map)</text>
+          <text x="250" y="271" text-anchor="middle" fill="#ffd" font-size="8.5">angle[i] = map(f[i], minF, maxF, 0, 180)</text>
+          <text x="250" y="285" text-anchor="middle" fill="#ffd" font-size="8.5">pour i = 0 à 4</text>
+          <line x1="250" y1="291" x2="250" y2="314" stroke="#2a9d8f" stroke-width="1.5" marker-end="url(#arr8)"/>
+
+          <!-- TEST angle valid -->
+          <polygon points="250,314 380,344 250,374 120,344" fill="#e9c46a" stroke="#c9a420" stroke-width="1.5"/>
+          <text x="250" y="340" text-anchor="middle" fill="#333" font-weight="bold">Angle valide ?</text>
+          <text x="250" y="354" text-anchor="middle" fill="#555" font-size="9">0° ≤ angle[i] ≤ 180°</text>
+          <line x1="250" y1="374" x2="250" y2="394" stroke="#2a9d8f" stroke-width="1.5" marker-end="url(#arr8)"/>
+          <text x="260" y="388" fill="#2a9d8f" font-size="10">OUI</text>
+          <!-- NON -->
+          <line x1="120" y1="344" x2="80" y2="344" stroke="#e63946" stroke-width="1.5"/>
+          <line x1="80" y1="344" x2="80" y2="172" stroke="#e63946" stroke-width="1.5"/>
+          <line x1="80" y1="172" x2="110" y2="172" stroke="#e63946" stroke-width="1.5" marker-end="url(#arr8)"/>
+          <text x="90" y="338" fill="#e63946" font-size="9">NON</text>
+
+          <!-- SEND to servos (loop) -->
+          <rect x="110" y="394" width="280" height="55" rx="5" fill="#2a9d8f" stroke="#1e7a6e" stroke-width="1.5"/>
+          <text x="250" y="414" text-anchor="middle" fill="white" font-weight="bold">COMMANDER LES SERVOS</text>
+          <text x="250" y="429" text-anchor="middle" fill="#cef" font-size="8.5">servo[i].write(angle[i])</text>
+          <text x="250" y="443" text-anchor="middle" fill="#cef" font-size="8.5">pour i = 0 à 4 (5 doigts)</text>
+          <line x1="250" y1="449" x2="250" y2="469" stroke="#2a9d8f" stroke-width="1.5" marker-end="url(#arr8)"/>
+
+          <!-- DELAY -->
+          <rect x="170" y="469" width="160" height="38" rx="5" fill="#555" stroke="#333" stroke-width="1.5"/>
+          <text x="250" y="485" text-anchor="middle" fill="white" font-weight="bold">ATTENTE</text>
+          <text x="250" y="500" text-anchor="middle" fill="#ccc" font-size="9">delay(15 ms)</text>
+
+          <!-- Loop back -->
+          <line x1="250" y1="507" x2="250" y2="525" stroke="#2a9d8f" stroke-width="1.5"/>
+          <line x1="250" y1="525" x2="430" y2="525" stroke="#2a9d8f" stroke-width="1.5"/>
+          <line x1="430" y1="525" x2="430" y2="172" stroke="#2a9d8f" stroke-width="1.5"/>
+          <line x1="430" y1="172" x2="390" y2="172" stroke="#2a9d8f" stroke-width="1.5" marker-end="url(#arr8)"/>
+          <text x="450" y="360" fill="#2a9d8f" font-size="9" transform="rotate(-90 450 360)">Boucle ∞ (≈ 66 fps)</text>
+        </svg>
+        <p class="diagram-caption">Fig. 3.2 — Algorigramme Main Robotique</p>
+      </div>
+
+      <div class="question-block" onclick="toggleAnswer(this)">
+        <div class="q-label">❓ Question 1</div><div class="q-text">Comment l'algorithme convertit-il la valeur du capteur de flexion en angle de servo ?</div><div class="toggle-icon">+</div>
+      </div>
+      <div class="answer-block"><div class="a-label">✅ Réponse attendue</div>
+        <pre>int val = analogRead(A0);           // 0–1023
+int angle = map(val, 200, 800, 0, 180); // calibré
+servo1.write(angle);</pre>
+        <p>La fonction <code>map()</code> effectue une conversion linéaire. On calibre les valeurs min (doigt tendu) et max (doigt plié) mesurées sur le capteur réel pour une meilleure précision.</p>
+      </div>
+      <div class="question-block" onclick="toggleAnswer(this)">
+        <div class="q-label">❓ Question 2</div><div class="q-text">Pourquoi le délai est-il de seulement 15 ms ici, alors qu'on avait 10 s pour la station météo ?</div><div class="toggle-icon">+</div>
+      </div>
+      <div class="answer-block"><div class="a-label">✅ Réponse attendue</div>
+        <p>La main robotique doit <strong>suivre les mouvements en temps réel</strong>. Un délai de 15 ms donne environ 66 mises à jour par seconde, suffisant pour un mouvement fluide. Les servomoteurs SG90 ont un temps de réponse de ~100 ms pour 60°, donc 15 ms est optimal. La température varie en minutes — 10 s est amplement suffisant.</p>
+      </div>
+      <div class="student-area"><label>📝 Votre description du fonctionnement du programme</label>
+        <textarea placeholder="Expliquez le fonctionnement du programme de la main robotique..."></textarea>
+      </div>
+    </div>
+
+    <!-- 3.3 Modélisation 3D -->
+    <div class="subsection">
+      <div class="subsection-title"><span class="subsection-icon icon-3d">📦</span>3 — Modélisation 3D</div>
+      <div class="diagram-wrap">
+        <svg viewBox="0 0 680 360" xmlns="http://www.w3.org/2000/svg" font-family="Arial,sans-serif" font-size="10">
+          <rect width="680" height="360" fill="#f5f5f0"/>
+
+          <!-- Palm isometric -->
+          <!-- Palm top face -->
+          <polygon points="180,190 340,190 390,150 230,150" fill="#ffccbc" stroke="#bf360c" stroke-width="1.5"/>
+          <!-- Palm front face -->
+          <polygon points="180,190 340,190 340,260 180,260" fill="#ffab91" stroke="#bf360c" stroke-width="1.5"/>
+          <!-- Palm right face -->
+          <polygon points="340,190 390,150 390,220 340,260" fill="#ff8a65" stroke="#bf360c" stroke-width="1.5"/>
+
+          <!-- Servo mounts on palm top (5 slots) -->
+          <rect x="190" y="155" width="22" height="30" rx="2" fill="#1a3a2a" stroke="#2a9d8f" stroke-width="1"/>
+          <rect x="218" y="155" width="22" height="30" rx="2" fill="#1a3a2a" stroke="#2a9d8f" stroke-width="1"/>
+          <rect x="246" y="155" width="22" height="30" rx="2" fill="#1a3a2a" stroke="#2a9d8f" stroke-width="1"/>
+          <rect x="274" y="155" width="22" height="30" rx="2" fill="#1a3a2a" stroke="#2a9d8f" stroke-width="1"/>
+          <rect x="302" y="155" width="22" height="30" rx="2" fill="#1a3a2a" stroke="#2a9d8f" stroke-width="1"/>
+
+          <!-- Fingers (5) - each with 3 phalanges -->
+          <!-- Finger 1 (thumb) - angled -->
+          <polygon points="175,155 205,155 215,110 185,110" fill="#ffccbc" stroke="#bf360c" stroke-width="1.5"/>
+          <polygon points="185,110 215,110 220,80 190,80" fill="#ffab91" stroke="#bf360c" stroke-width="1.5"/>
+          <polygon points="190,80 220,80 222,60 192,60" fill="#ff8a65" stroke="#bf360c" stroke-width="1.2"/>
+          <!-- Joint lines -->
+          <line x1="176" y1="130" x2="213" y2="130" stroke="#bf360c" stroke-width="1"/>
+          <line x1="182" y1="95" x2="219" y2="95" stroke="#bf360c" stroke-width="1"/>
+          <!-- Tendon guide -->
+          <line x1="196" y1="175" x2="206" y2="55" stroke="#ffa" stroke-width="1" stroke-dasharray="3,2"/>
+          <text x="208" y="52" fill="#ffa" font-size="7">tendon</text>
+
+          <!-- Finger 2 (index) -->
+          <polygon points="205,155 230,155 235,95 210,95" fill="#ffccbc" stroke="#bf360c" stroke-width="1.5"/>
+          <polygon points="210,95 235,95 237,70 212,70" fill="#ffab91" stroke="#bf360c" stroke-width="1.2"/>
+          <polygon points="212,70 237,70 238,55 213,55" fill="#ff8a65" stroke="#bf360c" stroke-width="1"/>
+          <line x1="206" y1="125" x2="234" y2="125" stroke="#bf360c" stroke-width="1"/>
+          <line x1="210" y1="82" x2="236" y2="82" stroke="#bf360c" stroke-width="1"/>
+
+          <!-- Finger 3 (middle) - longest -->
+          <polygon points="233,155 258,155 262,88 237,88" fill="#ffccbc" stroke="#bf360c" stroke-width="1.5"/>
+          <polygon points="237,88 262,88 263,62 238,62" fill="#ffab91" stroke="#bf360c" stroke-width="1.2"/>
+          <polygon points="238,62 263,62 264,47 239,47" fill="#ff8a65" stroke="#bf360c" stroke-width="1"/>
+          <line x1="234" y1="120" x2="261" y2="120" stroke="#bf360c" stroke-width="1"/>
+          <line x1="237" y1="75" x2="262" y2="75" stroke="#bf360c" stroke-width="1"/>
+
+          <!-- Finger 4 (ring) -->
+          <polygon points="261,155 286,155 289,92 264,92" fill="#ffccbc" stroke="#bf360c" stroke-width="1.5"/>
+          <polygon points="264,92 289,92 290,68 265,68" fill="#ffab91" stroke="#bf360c" stroke-width="1.2"/>
+          <polygon points="265,68 290,68 291,53" fill="#ff8a65" stroke="#bf360c" stroke-width="1"/>
+          <line x1="262" y1="123" x2="288" y2="123" stroke="#bf360c" stroke-width="1"/>
+
+          <!-- Finger 5 (little) - shortest -->
+          <polygon points="289,155 314,155 315,100 290,100" fill="#ffccbc" stroke="#bf360c" stroke-width="1.5"/>
+          <polygon points="290,100 315,100 316,78 291,78" fill="#ffab91" stroke="#bf360c" stroke-width="1.2"/>
+          <polygon points="291,78 316,78 317,65 292,65" fill="#ff8a65" stroke="#bf360c" stroke-width="1"/>
+          <line x1="290" y1="127" x2="314" y2="127" stroke="#bf360c" stroke-width="1"/>
+
+          <!-- Wrist connector -->
+          <rect x="190" y="260" width="140" height="30" rx="4" fill="#795548" stroke="#5d4037" stroke-width="1.5"/>
+          <text x="260" y="278" text-anchor="middle" fill="white" font-size="9" font-weight="bold">Support poignet + Arduino</text>
+          <rect x="220" y="290" width="80" height="20" rx="3" fill="#1a3a2a" stroke="#2a9d8f"/>
+          <text x="260" y="303" text-anchor="middle" fill="#7ef" font-size="8">Arduino Nano</text>
+
+          <!-- Dimension annotations -->
+          <line x1="175" y1="310" x2="340" y2="310" stroke="#e63946" stroke-width="1"/>
+          <line x1="175" y1="305" x2="175" y2="315" stroke="#e63946" stroke-width="1"/>
+          <line x1="340" y1="305" x2="340" y2="315" stroke="#e63946" stroke-width="1"/>
+          <text x="257" y="323" text-anchor="middle" fill="#e63946" font-size="9" font-weight="bold">190 mm (largeur)</text>
+          <line x1="155" y1="55" x2="155" y2="260" stroke="#457b9d" stroke-width="1"/>
+          <line x1="150" y1="55" x2="160" y2="55" stroke="#457b9d" stroke-width="1"/>
+          <line x1="150" y1="260" x2="160" y2="260" stroke="#457b9d" stroke-width="1"/>
+          <text x="140" y="160" fill="#457b9d" font-size="9" font-weight="bold" transform="rotate(-90 140 160)">230 mm (hauteur)</text>
+
+          <!-- Spec box -->
+          <rect x="420" y="70" width="240" height="200" rx="8" fill="white" stroke="#ddd" stroke-width="1"/>
+          <text x="540" y="92" text-anchor="middle" fill="#333" font-size="11" font-weight="bold">Spécifications Main</text>
+          <text x="430" y="112" fill="#555" font-size="9">Matériau phalanges : PLA 1.75mm</text>
+          <text x="430" y="126" fill="#555" font-size="9">Matériau paume : PLA renforcé</text>
+          <text x="430" y="140" fill="#555" font-size="9">Remplissage : 30% (gyroïde)</text>
+          <text x="430" y="154" fill="#555" font-size="9">Épaisseur couche : 0.2 mm</text>
+          <text x="430" y="168" fill="#555" font-size="9">Actionneurs : 5 × Servo SG90</text>
+          <text x="430" y="182" fill="#555" font-size="9">Transmission : fil nylon 0.5mm</text>
+          <text x="430" y="196" fill="#555" font-size="9">Liaisons doigts : pivot (axe Ø2mm)</text>
+          <text x="430" y="210" fill="#555" font-size="9">Capteurs : 5 × flex sensor</text>
+          <text x="430" y="224" fill="#555" font-size="9">Contrôle : Arduino Nano</text>
+          <text x="430" y="238" fill="#555" font-size="9">Masse totale : ~250 g</text>
+          <text x="430" y="254" fill="#555" font-size="9">Conforme au modèle InMoov</text>
+
+          <text x="340" y="345" text-anchor="middle" fill="#333" font-size="12" font-weight="bold">Vue isométrique — Main Robotique 5 doigts</text>
+          <text x="340" y="360" text-anchor="middle" fill="#607d8b" font-size="9">Modélisée sous SolidWorks — Impression 3D PLA — Actionneurs SG90</text>
+        </svg>
+        <p class="diagram-caption">Fig. 3.3 — Modélisation 3D de la main robotique (vue isométrique cotée)</p>
+      </div>
+
+      <div class="question-block" onclick="toggleAnswer(this)">
+        <div class="q-label">❓ Question 1</div><div class="q-text">Quels types de liaisons mécaniques retrouve-t-on dans une main robotique ?</div><div class="toggle-icon">+</div>
+      </div>
+      <div class="answer-block"><div class="a-label">✅ Réponse attendue</div>
+        <ul>
+          <li><strong>Liaison pivot</strong> : chaque articulation des doigts (rotation autour d'un axe Ø2mm)</li>
+          <li><strong>Liaison encastrement</strong> : servo fixé rigidement dans son logement de paume</li>
+          <li><strong>Transmission par câble</strong> : fil nylon (tendon) tire la phalange distale lors de l'actionnement</li>
+        </ul>
+      </div>
+      <div class="question-block" onclick="toggleAnswer(this)">
+        <div class="q-label">❓ Question 2</div><div class="q-text">Quelle est la différence entre pièce brute et pièce finie en impression 3D FDM ?</div><div class="toggle-icon">+</div>
+      </div>
+      <div class="answer-block"><div class="a-label">✅ Réponse attendue</div>
+        <p><strong>Brute</strong> : sortie de l'imprimante, avec supports à retirer. <strong>Finie</strong> : après retrait des supports, ponçage, vérification des cotes. En FDM, les pièces sont plus résistantes dans le plan XY que selon l'axe Z (anisotropie). On oriente la pièce en tenant compte des contraintes mécaniques lors de l'impression.</p>
+      </div>
+      <div class="student-area"><label>📝 Votre description de la conception mécanique</label>
+        <textarea placeholder="Décrivez la conception mécanique, liaisons et matériaux utilisés..."></textarea>
+      </div>
+    </div>
+
+    <!-- 3.4 SysML -->
+    <div class="subsection">
+      <div class="subsection-title"><span class="subsection-icon icon-sysml">🔗</span>4 — Diagramme SysML (BDD)</div>
+      <div class="diagram-wrap">
+        <svg viewBox="0 0 720 350" xmlns="http://www.w3.org/2000/svg" font-family="Arial,sans-serif" font-size="11">
+          <rect width="720" height="350" fill="#fafafa"/>
+          <defs><marker id="arr9" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#2a9d8f"/></marker></defs>
+
+          <!-- System block -->
+          <rect x="240" y="15" width="240" height="55" rx="4" fill="#1a3a2a" stroke="#2a9d8f" stroke-width="2"/>
+          <rect x="240" y="15" width="240" height="18" rx="4" fill="#2a9d8f"/>
+          <text x="360" y="28" text-anchor="middle" fill="white" font-size="9">«block»</text>
+          <text x="360" y="51" text-anchor="middle" fill="white" font-weight="bold" font-size="13">Main Robotique</text>
+          <text x="360" y="64" text-anchor="middle" fill="#cef" font-size="8">Système de télé-manipulation</text>
+
+          <line x1="360" y1="70" x2="360" y2="88" stroke="#2a9d8f" stroke-width="1.5"/>
+          <line x1="60" y1="88" x2="660" y2="88" stroke="#2a9d8f" stroke-width="1.5"/>
+
+          <!-- 6 child blocks -->
+          <!-- Capteurs Flex -->
+          <line x1="60" y1="88" x2="60" y2="108" stroke="#2a9d8f" stroke-width="1.5"/>
+          <polygon points="60,88 66,96 60,104 54,96" fill="#2a9d8f"/>
+          <rect x="10" y="108" width="100" height="80" rx="4" fill="#2a2a1a" stroke="#ffa" stroke-width="1.5"/>
+          <rect x="10" y="108" width="100" height="16" rx="4" fill="#9a7800"/>
+          <text x="60" y="120" text-anchor="middle" fill="white" font-size="8">«block»</text>
+          <text x="60" y="136" text-anchor="middle" fill="white" font-weight="bold">Capteurs</text>
+          <text x="60" y="150" text-anchor="middle" fill="#ffa" font-size="8">5 × Flex Sensor</text>
+          <text x="60" y="163" text-anchor="middle" fill="#ffa" font-size="8">Analogique 0–5V</text>
+          <text x="60" y="176" text-anchor="middle" fill="#ffa" font-size="8">Diviseur tension</text>
+
+          <!-- Traitement -->
+          <line x1="185" y1="88" x2="185" y2="108" stroke="#2a9d8f" stroke-width="1.5"/>
+          <polygon points="185,88 191,96 185,104 179,96" fill="#2a9d8f"/>
+          <rect x="135" y="108" width="100" height="80" rx="4" fill="#1a3a2a" stroke="#2a9d8f" stroke-width="1.5"/>
+          <rect x="135" y="108" width="100" height="16" rx="4" fill="#1e7a6e"/>
+          <text x="185" y="120" text-anchor="middle" fill="white" font-size="8">«block»</text>
+          <text x="185" y="136" text-anchor="middle" fill="white" font-weight="bold">Traitement</text>
+          <text x="185" y="150" text-anchor="middle" fill="#7ef" font-size="8">Arduino Nano</text>
+          <text x="185" y="163" text-anchor="middle" fill="#7ef" font-size="8">Bibliothèque</text>
+          <text x="185" y="176" text-anchor="middle" fill="#7ef" font-size="8">Servo.h</text>
+
+          <!-- Actionneurs -->
+          <line x1="310" y1="88" x2="310" y2="108" stroke="#2a9d8f" stroke-width="1.5"/>
+          <polygon points="310,88 316,96 310,104 304,96" fill="#2a9d8f"/>
+          <rect x="260" y="108" width="100" height="80" rx="4" fill="#2a9d8f" stroke="#1e7a6e" stroke-width="1.5"/>
+          <rect x="260" y="108" width="100" height="16" rx="4" fill="#1e7a6e"/>
+          <text x="310" y="120" text-anchor="middle" fill="white" font-size="8">«block»</text>
+          <text x="310" y="136" text-anchor="middle" fill="white" font-weight="bold">Actionneurs</text>
+          <text x="310" y="150" text-anchor="middle" fill="#cef" font-size="8">5 × Servo SG90</text>
+          <text x="310" y="163" text-anchor="middle" fill="#cef" font-size="8">PWM 50Hz</text>
+          <text x="310" y="176" text-anchor="middle" fill="#cef" font-size="8">0° – 180°</text>
+
+          <!-- Transmission -->
+          <line x1="440" y1="88" x2="440" y2="108" stroke="#2a9d8f" stroke-width="1.5"/>
+          <polygon points="440,88 446,96 440,104 434,96" fill="#2a9d8f"/>
+          <rect x="390" y="108" width="100" height="80" rx="4" fill="#6d4c41" stroke="#4e342e" stroke-width="1.5"/>
+          <rect x="390" y="108" width="100" height="16" rx="4" fill="#4e342e"/>
+          <text x="440" y="120" text-anchor="middle" fill="white" font-size="8">«block»</text>
+          <text x="440" y="136" text-anchor="middle" fill="white" font-weight="bold">Transmission</text>
+          <text x="440" y="150" text-anchor="middle" fill="#ffd" font-size="8">Tendons nylon</text>
+          <text x="440" y="163" text-anchor="middle" fill="#ffd" font-size="8">Liaison pivot</text>
+          <text x="440" y="176" text-anchor="middle" fill="#ffd" font-size="8">Phalanges PLA</text>
+
+          <!-- Structure -->
+          <line x1="565" y1="88" x2="565" y2="108" stroke="#2a9d8f" stroke-width="1.5"/>
+          <polygon points="565,88 571,96 565,104 559,96" fill="#2a9d8f"/>
+          <rect x="515" y="108" width="100" height="80" rx="4" fill="#455a64" stroke="#263238" stroke-width="1.5"/>
+          <rect x="515" y="108" width="100" height="16" rx="4" fill="#263238"/>
+          <text x="565" y="120" text-anchor="middle" fill="white" font-size="8">«block»</text>
+          <text x="565" y="136" text-anchor="middle" fill="white" font-weight="bold">Structure</text>
+          <text x="565" y="150" text-anchor="middle" fill="#cfd8dc" font-size="8">Paume PLA</text>
+          <text x="565" y="163" text-anchor="middle" fill="#cfd8dc" font-size="8">Support servo</text>
+          <text x="565" y="176" text-anchor="middle" fill="#cfd8dc" font-size="8">190 × 230mm</text>
+
+          <!-- Alimentation -->
+          <line x1="660" y1="88" x2="660" y2="108" stroke="#2a9d8f" stroke-width="1.5"/>
+          <polygon points="660,88 666,96 660,104 654,96" fill="#2a9d8f"/>
+          <rect x="615" y="108" width="95" height="80" rx="4" fill="#555" stroke="#333" stroke-width="1.5"/>
+          <rect x="615" y="108" width="95" height="16" rx="4" fill="#333"/>
+          <text x="662" y="120" text-anchor="middle" fill="white" font-size="8">«block»</text>
+          <text x="662" y="136" text-anchor="middle" fill="white" font-weight="bold">Alimentation</text>
+          <text x="662" y="150" text-anchor="middle" fill="#ccc" font-size="8">USB 5V Nano</text>
+          <text x="662" y="163" text-anchor="middle" fill="#ccc" font-size="8">Ext. 6V servos</text>
+          <text x="662" y="176" text-anchor="middle" fill="#ccc" font-size="8">GND commun</text>
+
+          <!-- Use Case section -->
+          <rect x="10" y="220" width="700" height="120" rx="8" fill="#f0fff0" stroke="#2a9d8f" stroke-width="1" stroke-dasharray="5,3"/>
+          <text x="20" y="240" fill="#1e7a6e" font-size="10" font-weight="bold">Use Case — « Saisir un objet »</text>
+          <!-- UC diagram simplified -->
+          <ellipse cx="70" cy="285" rx="55" ry="25" fill="#e8f5e9" stroke="#4caf50" stroke-width="1.5"/>
+          <text x="70" y="282" text-anchor="middle" fill="#1b5e20" font-size="8" font-weight="bold">Saisir</text>
+          <text x="70" y="293" text-anchor="middle" fill="#1b5e20" font-size="8">un objet</text>
+          <!-- Actor -->
+          <circle cx="175" cy="265" r="8" fill="none" stroke="#333" stroke-width="1.5"/>
+          <line x1="175" y1="273" x2="175" y2="296" stroke="#333" stroke-width="1.5"/>
+          <line x1="162" y1="282" x2="188" y2="282" stroke="#333" stroke-width="1.5"/>
+          <line x1="175" y1="296" x2="163" y2="312" stroke="#333" stroke-width="1.5"/>
+          <line x1="175" y1="296" x2="187" y2="312" stroke="#333" stroke-width="1.5"/>
+          <text x="175" y="324" text-anchor="middle" fill="#333" font-size="8">Opérateur</text>
+          <line x1="183" y1="285" x2="125" y2="285" stroke="#333" stroke-width="1" marker-end="url(#arr9)"/>
+          <!-- Steps -->
+          <text x="230" y="248" fill="#333" font-size="8.5" font-weight="bold">Préconditions : Main alimentée et initialisée</text>
+          <text x="230" y="263" fill="#555" font-size="8">1. Opérateur plie ses doigts → flex sensors activés</text>
+          <text x="230" y="276" fill="#555" font-size="8">2. Arduino lit A0–A4 et calcule les angles via map()</text>
+          <text x="230" y="289" fill="#555" font-size="8">3. servo[i].write(angle[i]) → 5 servos actionnés</text>
+          <text x="230" y="302" fill="#555" font-size="8">4. Tendons tirent les phalanges → doigts robotiques se ferment</text>
+          <text x="230" y="315" fill="#2a9d8f" font-size="8" font-weight="bold">Postcondition : Objet saisi par la main robotique</text>
+        </svg>
+        <p class="diagram-caption">Fig. 3.4 — Diagramme SysML BDD + Use Case de la Main Robotique</p>
+      </div>
+
+      <div class="question-block" onclick="toggleAnswer(this)">
+        <div class="q-label">❓ Question 1</div><div class="q-text">Listez les blocs fonctionnels de la main robotique et leurs rôles.</div><div class="toggle-icon">+</div>
+      </div>
+      <div class="answer-block"><div class="a-label">✅ Réponse attendue</div>
+        <ul>
+          <li><strong>Capteurs</strong> : 5 flex sensors mesurent la flexion des doigts de l'opérateur</li>
+          <li><strong>Traitement</strong> : Arduino Nano lit les valeurs, calcule et envoie les angles</li>
+          <li><strong>Actionneurs</strong> : 5 servos SG90 convertissent le signal électrique en mouvement</li>
+          <li><strong>Transmission</strong> : tendons nylon transmettent la force aux phalanges via liaisons pivot</li>
+          <li><strong>Structure</strong> : paume et doigts imprimés en PLA soutiennent l'ensemble</li>
+          <li><strong>Alimentation</strong> : USB 5V pour l'Arduino + alimentation externe 6V pour les servos</li>
+        </ul>
+      </div>
+      <div class="question-block" onclick="toggleAnswer(this)">
+        <div class="q-label">❓ Question 2</div><div class="q-text">Rédigez un cas d'utilisation (Use Case) simple pour la main robotique.</div><div class="toggle-icon">+</div>
+      </div>
+      <div class="answer-block"><div class="a-label">✅ Réponse attendue</div>
+        <p><strong>Titre :</strong> Saisir un objet | <strong>Acteur :</strong> Opérateur humain<br>
+        <strong>Précondition :</strong> Main alimentée, capteurs portés.<br>
+        <strong>Déroulement :</strong> L'opérateur plie ses doigts → flex sensors transmettent les angles → Arduino calcule → servos tirent les tendons → doigts robotiques saisissent l'objet.<br>
+        <strong>Postcondition :</strong> Objet maintenu par la main robotique.</p>
+      </div>
+      <div class="student-area"><label>📝 Votre description des blocs fonctionnels</label>
+        <textarea placeholder="Décrivez les blocs fonctionnels du système et leurs interactions..."></textarea>
+      </div>
+    </div>
+
+  </div>
+</div><!-- end project 3 -->
+
+</div><!-- end projects -->
+
+<!-- CONCLUSION -->
+<div class="conclusion">
+  <div class="conclusion-card">
+    <h2>Conclusion</h2>
+    <p style="color:#b0bec5;margin-bottom:16px;font-size:0.95rem;font-weight:300;">La modélisation d'un système technique permet de comprendre et de communiquer :</p>
+    <ul>
+      <li>le <strong style="color:white;">fonctionnement électrique</strong> — via le schéma électrique (composants, câblage, alimentation)</li>
+      <li>la <strong style="color:white;">logique du programme</strong> — via l'algorigramme (actions, tests, boucles)</li>
+      <li>la <strong style="color:white;">conception mécanique</strong> — via la modélisation 3D (cotation, matériaux, liaisons)</li>
+      <li>l'<strong style="color:white;">organisation globale du système</strong> — via le diagramme SysML (blocs, flux, cas d'utilisation)</li>
+    </ul>
+    <div class="niveau">⭐ Niveau maximum : Schéma électrique + Algorigramme + Modélisation 3D + Diagramme SysML</div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<div style="text-align:center; padding: 18px 0 30px; margin-top: -20px;">
+  <span style="font-size:0.75rem; font-family:'DM Sans',sans-serif; color:#aaa; letter-spacing:0.5px;">
+    Document préparé par 
+    <span style="color:#457b9d; font-weight:600;">Dr. A. BLORFAN</span>
+    <span style="color:#ddd;"> · </span>
+    <span style="color:#2a9d8f;">STI2D</span>
+    <span style="color:#ddd;"> · </span>
+    <span style="color:#e63946;">Modélisation des Systèmes Techniques</span>
+  </span>
+</div>
+
+<script>
+  function toggleAnswer(questionBlock) {
+    const answerBlock = questionBlock.nextElementSibling;
+    const isOpen = questionBlock.classList.contains('open');
+    questionBlock.classList.toggle('open', !isOpen);
+    answerBlock.classList.toggle('show', !isOpen);
+  }
+
+  function revealAll() {
+    const questions = document.querySelectorAll('.question-block');
+    const answers   = document.querySelectorAll('.answer-block');
+    const allOpen   = [...questions].every(q => q.classList.contains('open'));
+    questions.forEach(q => q.classList.toggle('open', !allOpen));
+    answers.forEach(a => a.classList.toggle('show', !allOpen));
+    document.querySelector('.reveal-btn').textContent = allOpen
+      ? '👁 Afficher toutes les réponses'
+      : '🙈 Masquer toutes les réponses';
+  }
+</script>
+</body>
+</html>
